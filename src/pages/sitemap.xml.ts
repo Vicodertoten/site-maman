@@ -28,8 +28,7 @@ type RecipeSitemapEntry = {
 
 const recipeSitemapQuery = `*[
   _type == "recipe" &&
-  defined(slug.current) &&
-  !(_id in *[_type == "pack" && isActive == true].recipes[]._ref)
+  defined(slug.current)
 ]{
   "slug": slug.current,
   _updatedAt,

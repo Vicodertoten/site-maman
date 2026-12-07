@@ -7,7 +7,7 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
 const RATE_LIMIT_MAX = 8
 const rateBucket = new Map<string, { count: number; resetAt: number }>()
 
-const allowedNeeds = new Set(['entreprise', 'prive', 'premium', 'autre'])
+const allowedNeeds = new Set(['entreprise', 'prive', 'autre'])
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -41,7 +41,6 @@ function normalizeText(value?: string | null): string {
 function normalizeNeed(value?: string | null): string {
   const raw = normalizeText(value).toLowerCase()
   if (raw === 'privé') return 'prive'
-  if (raw === 'recettes premium') return 'premium'
   return raw
 }
 
@@ -49,7 +48,6 @@ function labelNeed(value: string): string {
   const labels: Record<string, string> = {
     entreprise: 'Entreprise',
     prive: 'Privé',
-    premium: 'Recettes premium',
     autre: 'Autre'
   }
   return labels[value] || 'Autre'

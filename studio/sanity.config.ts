@@ -121,25 +121,7 @@ export default defineConfig({
             S.divider(),
 
             // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            // 🛒 SECTION 4 : BOUTIQUE & VENTES
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            S.listItem()
-              .title('🛒 Boutique')
-              .icon(() => '🛍️')
-              .child(
-                S.list()
-                  .title('Gérer ma boutique')
-                  .items([
-                    S.listItem()
-                      .title('📦 Mes Packs (Produits)')
-                      .child(S.documentTypeList('pack').title('Tous les packs')),
-                  ])
-              ),
-
-            S.divider(),
-
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            // 📧 SECTION 5 : COMMUNICATION
+            // 📧 SECTION 4 : COMMUNICATION
             // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
             S.listItem()
               .title('📧 Communication')

@@ -6,7 +6,6 @@ import FavoritesManager from '../../components/FavoritesManager.astro';
 import Section from '../../components/Section.astro';
 import { getRecipeBySlug, getRecipesData } from '../../lib/sanity';
 import { renderPortableText } from '../../lib/portableText';
-import { getEntitledPackIds, getSessionEmail, getSessionTokenFromRequest } from '../../lib/server/access';
 
 export const prerender = false;
 
@@ -34,30 +33,7 @@ if (!recipe && slug && normalizedSlug && normalizedSlug !== slug) {
   }
 }
 
-let isNotFound = !recipe;
-const packIds = recipe?.packIds || [];
-const isProtectedPremium = Boolean(recipe?.isPremium) || packIds.length > 0;
-if (!isNotFound && isProtectedPremium) {
-  if (packIds.length === 0) {
-    isNotFound = true;
-  } else {
-    const sessionToken = getSessionTokenFromRequest(Astro.request);
-    if (!sessionToken) {
-      isNotFound = true;
-    } else {
-      const email = await getSessionEmail(sessionToken);
-      if (!email) {
-        isNotFound = true;
-      } else {
-        const entitledPackIds = await getEntitledPackIds(email);
-        const hasAccess = packIds.some((packId) => entitledPackIds.includes(packId));
-        if (!hasAccess) {
-          isNotFound = true;
-        }
-      }
-    }
-  }
-}
+const isNotFound = !recipe;
 
 if (isNotFound) {
   Astro.response.status = 404;

@@ -231,29 +231,11 @@ export interface RecipeData {
     fat?: number
     fiber?: number
   }
-  isPremium: boolean
-  packIds?: string[]
+  isPremium?: boolean
   publishedAt: string
   rating?: number
   isNew?: boolean
   isPopular?: boolean
-}
-
-
-export interface PackData {
-  _id: string
-  title: string
-  slug?: { current: string }
-  description?: string
-  price?: number
-  currency?: string
-  stripePriceId?: string
-  coverImage?: any
-  coverImageUrl?: string
-  ebookKey?: string
-  recipeIds?: string[]
-  recipeCount?: number
-  isActive?: boolean
 }
 
 export interface AboutData {
@@ -683,8 +665,8 @@ export const queries = {
     }
   }`,
 
-  // Recettes - Toutes les recettes gratuites (hors packs)
-  recipes: `*[_type == "recipe" && !(_id in *[_type == "pack" && isActive == true].recipes[]._ref)] | order(publishedAt desc) {
+  // Recettes - Toutes les recettes publiées
+  recipes: `*[_type == "recipe"] | order(publishedAt desc) {
     _id,
     title,
     slug,
@@ -713,7 +695,6 @@ export const queries = {
     allergens,
     storage,
     nutrition,
-    isPremium,
     publishedAt,
     rating,
     isNew,
@@ -751,16 +732,14 @@ export const queries = {
     allergens,
     storage,
     nutrition,
-    isPremium,
     publishedAt,
     rating,
     isNew,
-    isPopular,
-    "packIds": *[_type == "pack" && isActive == true && references(^._id)]._id
+    isPopular
   }`,
 
   // Recettes par catégorie
-  recipesByCategory: `*[_type == "recipe" && category == $category && !(_id in *[_type == "pack" && isActive == true].recipes[]._ref)] | order(publishedAt desc) {
+  recipesByCategory: `*[_type == "recipe" && category == $category] | order(publishedAt desc) {
     _id,
     title,
     slug,
@@ -776,76 +755,6 @@ export const queries = {
     diet,
     season,
     budget
-  }`,
-
-
-  // Packs - Boutique
-  packs: `*[_type == "pack" && isActive == true] | order(_createdAt desc) {
-    _id,
-    title,
-    slug,
-    description,
-    price,
-    currency,
-    stripePriceId,
-    coverImage,
-    "coverImageUrl": coverImage.asset->url,
-    ebookKey,
-    "recipeIds": recipes[]._ref,
-    "recipeCount": count(recipes),
-    isActive
-  }`,
-
-  packById: `*[_type == "pack" && _id == $id][0] {
-    _id,
-    title,
-    slug,
-    description,
-    price,
-    currency,
-    stripePriceId,
-    coverImage,
-    "coverImageUrl": coverImage.asset->url,
-    ebookKey,
-    "recipeIds": recipes[]._ref,
-    "recipeCount": count(recipes),
-    isActive
-  }`,
-
-  recipesByPackIds: `*[_type == "recipe" && _id in *[_type == "pack" && _id in $packIds].recipes[]._ref] | order(publishedAt desc) {
-    _id,
-    title,
-    slug,
-    category,
-    subtitle,
-    description,
-    featuredImage,
-    "featuredImageUrl": featuredImage.asset->url,
-    "featuredImageAlt": featuredImage.alt,
-    gallery[]{ "url": asset->url, alt },
-    prepTime,
-    cookTime,
-    restTime,
-    servings,
-    difficulty,
-    budget,
-    ingredients,
-    instructions,
-    highlights,
-    tips,
-    variations,
-    tags,
-    diet,
-    season,
-    equipment,
-    allergens,
-    storage,
-    nutrition,
-    isPremium,
-    publishedAt,
-    rating,
-    isNew,
-    isPopular
   }`,
 
   // About - Informations personnelles
@@ -1239,36 +1148,6 @@ export async function getRecipesByCategory(category: string): Promise<RecipeData
     params: { category },
     fallback: [],
     errorLabel: 'Erreur lors de la récupération des recettes par catégorie:'
-  })
-}
-
-export async function getPacksData(): Promise<PackData[]> {
-  return fetchSanityWithCache({
-    cacheKey: 'packs',
-    query: queries.packs,
-    fallback: [],
-    errorLabel: 'Erreur lors de la récupération des packs:'
-  })
-}
-
-export async function getPackById(id: string): Promise<PackData | null> {
-  return fetchSanityWithCache({
-    cacheKey: 'packById',
-    query: queries.packById,
-    params: { id },
-    fallback: null,
-    errorLabel: 'Erreur lors de la récupération du pack:'
-  })
-}
-
-export async function getRecipesByPackIds(packIds: string[]): Promise<RecipeData[]> {
-  if (!packIds.length) return []
-  return fetchSanityWithCache({
-    cacheKey: 'recipesByPackIds',
-    query: queries.recipesByPackIds,
-    params: { packIds },
-    fallback: [],
-    errorLabel: 'Erreur lors de la récupération des recettes premium:'
   })
 }
 

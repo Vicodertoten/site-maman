@@ -6,7 +6,7 @@ import process from 'node:process';
 
 const DEFAULT_SITEMAP_URL = 'https://murielcruysmans.com/sitemap.xml';
 const DEFAULT_EXPECTED_HOST = 'murielcruysmans.com';
-const DEFAULT_ALLOWED_NOINDEX = ['/404', '/acces'];
+const DEFAULT_ALLOWED_NOINDEX = ['/404'];
 
 function parseArgs(argv) {
   const args = {

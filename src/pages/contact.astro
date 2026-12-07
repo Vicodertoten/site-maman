@@ -130,7 +130,6 @@ const instagramHandle =
               <option value="">Choisir</option>
               <option value="entreprise">Entreprise</option>
               <option value="prive">Privé</option>
-              <option value="premium">Recettes premium</option>
               <option value="autre">Autre</option>
             </select>
             <p class="mt-1 text-xs text-mv-coral hidden" data-error-for="need"></p>
@@ -224,11 +223,10 @@ const instagramHandle =
       if (!raw) return '';
       if (raw === 'societe') return 'entreprise';
       if (raw === 'prive' || raw === 'privé') return 'prive';
-      if (raw === 'recettes premium') return 'premium';
       return raw;
     };
 
-    const allowedNeeds = new Set(['entreprise', 'prive', 'premium', 'autre']);
+    const allowedNeeds = new Set(['entreprise', 'prive', 'autre']);
     const requestedNeed = normalizeNeed(new URLSearchParams(window.location.search).get('need'));
     const prefilledNeed = allowedNeeds.has(requestedNeed) ? requestedNeed : '';
 

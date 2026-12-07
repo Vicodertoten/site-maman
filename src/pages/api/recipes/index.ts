@@ -63,9 +63,7 @@ function getRecipeAlt(recipe: { featuredImageAlt?: string; title?: string }): st
 export const GET: APIRoute = async () => {
   try {
     const recipes = await getRecipesData()
-    const index = recipes
-      .filter((recipe) => recipe?.isPremium !== true)
-      .map((recipe) => ({
+    const index = recipes.map((recipe) => ({
         id: recipe._id,
         slug: recipe.slug?.current || recipe._id,
         title: recipe.title,
