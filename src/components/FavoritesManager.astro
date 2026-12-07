@@ -112,9 +112,9 @@
     }
 
     showFeedback(message) {
-      // Créer une notification temporaire (accessible)
+      // Créer une notification temporaire (accessible, hors collision avec le bouton flottant)
       const notification = document.createElement('div');
-      notification.className = 'fixed top-20 right-4 bg-mv-forest text-mv-cream px-4 py-2 rounded-lg shadow-lg z-50 animate-in slide-in-from-right-2';
+      notification.className = 'fixed bottom-6 right-4 sm:right-6 bg-mv-forest text-mv-cream px-4 py-2.5 rounded-xl shadow-lg z-[60] text-sm transition-all duration-300';
       notification.setAttribute('role', 'status');
       notification.setAttribute('aria-live', 'polite');
       notification.textContent = message;
@@ -122,11 +122,12 @@
       document.body.appendChild(notification);
 
       setTimeout(() => {
-        notification.classList.add('animate-out', 'slide-out-to-right-2');
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateY(8px)';
         setTimeout(() => {
-          document.body.removeChild(notification);
+          notification.remove();
         }, 300);
-      }, 2000);
+      }, 2200);
     }
 
     saveToStorage() {

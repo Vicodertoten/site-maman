@@ -18,12 +18,8 @@ const {
   ctaHref = '/contact'
 } = Astro.props;
 
-const fallbackRestaurantDates = [
-  '2026-03-05',
-  '2026-04-09',
-  '2026-05-21',
-  '2026-06-11'
-];
+const todayStart = new Date();
+todayStart.setHours(0, 0, 0, 0);
 
 const formatRestaurantDay = (value?: string) => {
   if (!value) return '';
@@ -45,14 +41,15 @@ const getStatusBackground = (status?: string) => {
   return 'bg-mv-forest border border-mv-forest text-mv-cream';
 };
 
-const restaurantDateSlots = (restaurantData?.dateSlots && restaurantData.dateSlots.length > 0)
-  ? restaurantData.dateSlots.filter((slot) => slot?.isVisible !== false)
+const upcomingDateSlots = (restaurantData?.dateSlots && restaurantData.dateSlots.length > 0)
+  ? restaurantData.dateSlots.filter((slot) => {
+      if (slot?.isVisible === false || !slot?.date) return false;
+      const parsed = new Date(slot.date);
+      return !Number.isNaN(parsed.getTime()) && parsed.getTime() >= todayStart.getTime();
+    })
   : [];
 
-const restaurantSlots = (restaurantDateSlots.length > 0 ? restaurantDateSlots : fallbackRestaurantDates.map(date => ({
-  date,
-  status: 'Disponible'
-})))
+const restaurantSlots = upcomingDateSlots
   .slice(0, 8)
   .map(slot => ({
     date: slot?.date,
@@ -60,6 +57,8 @@ const restaurantSlots = (restaurantDateSlots.length > 0 ? restaurantDateSlots : 
     label: formatRestaurantDay(slot?.date),
     status: slot?.status || 'Disponible'
   }));
+
+const hasOpenSlots = restaurantSlots.some((slot) => !slot.status.toLowerCase().includes('complet'));
 
 const filteredHighlights = (restaurantData?.highlights || []).filter((item) => {
   const normalized = (item || '')
@@ -117,27 +116,38 @@ const filteredHighlights = (restaurantData?.highlights || []).filter((item) => {
           <div class="text-center text-xs font-semibold uppercase tracking-[0.2em] text-mv-forest-60">
             {restaurantData?.reservationTitle || 'Prochaines soirées'}
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            {restaurantSlots.map((slot) => (
-              <article
-                class="rounded-2xl border border-mv-leaf-20 bg-mv-cream-80 p-3 text-center"
-              >
-                <span class="text-2xl leading-none text-mv-forest">{slot.day || '?'}</span>
-                <span class="mt-1 block text-xs text-mv-forest-70 leading-tight">{slot.label || 'Date à confirmer'}</span>
-                <span class={`mt-2 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.18em] ${getStatusBackground(slot.status)}`}>
-                  {getRestaurantStatusLabel(slot.status)}
-                </span>
-              </article>
-            ))}
-          </div>
+          {restaurantSlots.length > 0 ? (
+            <div class="grid grid-cols-2 gap-3">
+              {restaurantSlots.map((slot) => (
+                <article
+                  class="rounded-2xl border border-mv-leaf-20 bg-mv-cream-80 p-3 text-center"
+                >
+                  <span class="text-2xl leading-none text-mv-forest">{slot.day || '?'}</span>
+                  <span class="mt-1 block text-xs text-mv-forest-70 leading-tight">{slot.label || 'Date à confirmer'}</span>
+                  <span class={`mt-2 inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.18em] ${getStatusBackground(slot.status)}`}>
+                    {getRestaurantStatusLabel(slot.status)}
+                  </span>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div class="rounded-2xl border border-mv-leaf-20 bg-mv-cream p-5 text-center space-y-2">
+              <p class="text-sm font-semibold text-mv-forest">
+                Prochaines dates bientôt annoncées
+              </p>
+              <p class="text-xs sm:text-sm text-mv-forest-70 leading-relaxed">
+                Les dernières soirées affichaient complet. Inscrivez-vous sur la liste d’attente pour être prévenu(e) en priorité dès l’ouverture des prochaines tables.
+              </p>
+            </div>
+          )}
         </div>
       </div>
       <div class="mt-8 flex justify-center">
         <a
           href={ctaHref}
-          class="mv-btn mv-btn-primary bg-mv-forest text-white text-sm uppercase tracking-[0.2em] shadow-lg hover:bg-mv-plum transition"
+          class="mv-btn mv-btn-primary bg-mv-forest text-white text-sm uppercase tracking-[0.16em] shadow-lg hover:bg-mv-leaf transition"
         >
-          Réserver une table
+          {hasOpenSlots ? 'Réserver une table' : 'Rejoindre la liste d’attente'}
         </a>
       </div>
     </div>

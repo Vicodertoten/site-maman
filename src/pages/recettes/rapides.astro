@@ -2,62 +2,115 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import Section from '../../components/Section.astro';
 import EnhancedRecipeCard from '../../components/EnhancedRecipeCard.astro';
-import { getRecipesData } from '../../lib/sanity';
+import FavoritesManager from '../../components/FavoritesManager.astro';
+import ShoppingList from '../../components/ShoppingList.astro';
+import { getRecipesData, type RecipeData } from '../../lib/sanity';
 
 const allRecipes = await getRecipesData();
 // Filtrer les recettes dont le temps actif total (préparation + cuisson) est compris entre 1 et 30 min
-const quickRecipes = allRecipes.filter(r => {
+const quickRecipes = allRecipes.filter((r) => {
   const prep = typeof r.prepTime === 'number' && r.prepTime > 0 ? r.prepTime : 0;
   const cook = typeof r.cookTime === 'number' && r.cookTime > 0 ? r.cookTime : 0;
   const totalActive = prep + cook;
   return totalActive > 0 && totalActive <= 30;
 });
 
-function getRecipeSlug(recipe: any): string {
+function getRecipeSlug(recipe: RecipeData): string {
   return recipe.slug?.current || recipe._id;
 }
-function getRecipeDescription(recipe: any): string {
+
+function getCategoryName(category?: string): string {
+  const categories: Record<string, string> = {
+    entree: 'Entrée',
+    plat: 'Plat principal',
+    dessert: 'Dessert',
+    boisson: 'Boisson',
+    accompagnement: 'Accompagnement'
+  };
+  return (category && categories[category]) || category || '';
+}
+
+function normalizeDifficulty(value?: string): 'facile' | 'moyen' | 'difficile' | undefined {
+  if (value === 'facile' || value === 'moyen' || value === 'difficile') return value;
+  return undefined;
+}
+
+function getRecipeDescription(recipe: RecipeData): string {
   const explicit = (recipe.description || '').trim();
   if (explicit) return explicit;
   const subtitle = (recipe.subtitle || '').trim();
   if (subtitle) return subtitle;
   return `Recette : ${recipe.title}`;
 }
-function getRecipeImageAlt(recipe: any): string {
+
+function getRecipeImageAlt(recipe: RecipeData): string {
   const explicit = (recipe.featuredImageAlt || '').trim();
   if (explicit) return explicit;
   return `Photo de ${recipe.title}`;
 }
 
-const cards = quickRecipes.map(r => ({
+const cards = quickRecipes.map((r) => ({
   id: r._id,
   slug: getRecipeSlug(r),
   title: r.title,
   description: getRecipeDescription(r),
   image: r.featuredImageUrl ? `${r.featuredImageUrl}?w=400&h=300&fit=crop&auto=format` : undefined,
   imageAlt: getRecipeImageAlt(r),
+  prepTime: r.prepTime,
+  cookTime: r.cookTime,
+  restTime: r.restTime,
+  servings: r.servings,
+  difficulty: normalizeDifficulty(r.difficulty),
+  category: getCategoryName(r.category),
+  categoryValue: r.category,
+  rating: r.rating,
+  isNew: r.isNew,
+  isPopular: r.isPopular,
+  tags: r.tags,
+  publishedAt: r.publishedAt
+}));
+
+const recipesIndex = quickRecipes.map((r) => ({
+  id: r._id,
+  title: r.title,
+  ingredients: r.ingredients || []
 }));
 
 const pageDescription = 'Recettes rapides à préparer en moins de 30 minutes, parfaites pour les soirs pressés ou les déjeuners express.';
 ---
 
 <MainLayout title="Recettes rapides | Gastronomade" description={pageDescription}>
-  <Section class="bg-white">
-    <h1 class="mv-section-title">Recettes rapides</h1>
-    <p class="mv-lead text-mv-forest-70 mb-6">
-      Idées de plats simples et savoureux qui se cuisinent en un rien de temps. Pour les emplois du temps serrés et les envies de fraîcheur.
-    </p>
+  <FavoritesManager />
+  <ShoppingList />
 
-    {cards.length > 0 ? (
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-7">
-        {cards.map((recipe, index) => (
-          <div class={`scroll-fade-in ${index % 2 === 0 ? 'scroll-slide-in-left' : 'scroll-slide-in-right'}`} style={`animation-delay: ${index * 0.1}s`}>
-            <EnhancedRecipeCard recipe={recipe} showFavoriteButton={true} showShoppingListButton={true} compact={false} />
-          </div>
-        ))}
+  <Section class="bg-white">
+    <div slot="content">
+      <div class="max-w-3xl mb-8">
+        <p class="mv-kicker mb-2">Recettes</p>
+        <h1 class="mv-section-title mb-3">Recettes rapides</h1>
+        <p class="mv-lead text-mv-forest-70">
+          Idées de plats simples et savoureux qui se cuisinent en moins de 30 minutes. Pour les emplois du temps serrés et les envies de fraîcheur.
+        </p>
+        <p class="mt-3 text-sm text-mv-forest-70">
+          <a href="/recettes/" class="text-mv-leaf underline hover:text-mv-forest transition-colors">← Toutes les recettes</a>
+          {' · '}
+          <a href="/recettes/thermomix/" class="text-mv-leaf underline hover:text-mv-forest transition-colors">Recettes Thermomix</a>
+        </p>
       </div>
-    ) : (
-      <p class="text-center text-mv-forest-70">Aucune recette rapide n'a été trouvée pour l'instant.</p>
-    )}
+
+      {cards.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-7">
+          {cards.map((recipe) => (
+            <div data-recipe-card data-recipe-id={recipe.id}>
+              <EnhancedRecipeCard recipe={recipe} showFavoriteButton={true} showShoppingListButton={true} compact={false} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="text-center text-mv-forest-70">Aucune recette rapide n'a été trouvée pour l'instant.</p>
+      )}
+    </div>
   </Section>
+
+  <script id="recipes-index" type="application/json" is:inline set:html={JSON.stringify(recipesIndex)}></script>
 </MainLayout>

@@ -271,14 +271,15 @@ const {
 
   <div class="mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-t border-mv-leaf-20 pt-4">
     <div class="text-sm text-mv-forest-80">
-      <span id="results-count">0</span> recette(s) trouvée(s) sur {totalRecipes}
+      <span id="results-count">{totalRecipes}</span> <span id="results-label">{totalRecipes > 1 ? 'recettes affichées' : 'recette affichée'}</span> sur {totalRecipes}
     </div>
 
     <div id="active-filters" class="flex flex-wrap gap-2"></div>
 
     <button
       id="clear-filters"
-      class="mv-btn mv-btn-secondary bg-mv-cream text-mv-forest hover:bg-mv-leaf-10 transition-colors focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2 disabled:opacity-50"
+      type="button"
+      class="mv-btn mv-btn-secondary bg-mv-cream text-mv-forest hover:bg-mv-leaf-10 transition-colors focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2 hidden"
       disabled
     >
       Tout effacer
@@ -564,6 +565,7 @@ const {
       filterState.season.length
     );
     clearBtn.disabled = !hasFilters;
+    clearBtn.classList.toggle('hidden', !hasFilters);
 
     const countBadge = document.getElementById('filters-count');
     if (countBadge) {
@@ -772,7 +774,11 @@ const {
 
   const updateResultsCount = (count) => {
     const resultsCount = document.getElementById('results-count');
-    resultsCount.textContent = count.toString();
+    const resultsLabel = document.getElementById('results-label');
+    if (resultsCount) resultsCount.textContent = count.toString();
+    if (resultsLabel) {
+      resultsLabel.textContent = count > 1 ? 'recettes affichées' : 'recette affichée';
+    }
   };
 
   const applyFilters = () => {

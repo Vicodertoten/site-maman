@@ -2,12 +2,15 @@
 // ShoppingList.astro - Composant pour gérer les listes de courses
 ---
 
-<div id="shopping-list" class="fixed top-20 right-4 sm:right-6 z-[55] pointer-events-auto" style="position: fixed; top: 5rem; right: 1rem; left: auto;">
+<div id="shopping-list" class="fixed top-20 right-4 sm:right-6 z-[55] pointer-events-auto">
   <!-- Bouton flottant -->
   <button
     id="shopping-list-toggle"
+    type="button"
     class="bg-mv-forest text-mv-cream p-3 rounded-full shadow-lg hover:bg-mv-leaf transition-all duration-300 hover:scale-110"
     aria-label="Ouvrir la liste de courses"
+    aria-expanded="false"
+    aria-controls="shopping-panel"
   >
     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
@@ -141,12 +144,12 @@
 
     openPanel() {
       this.panel.classList.remove('hidden');
-      this.panel.classList.add('animate-in', 'slide-in-from-right-2');
+      this.toggleBtn.setAttribute('aria-expanded', 'true');
     }
 
     closePanel() {
       this.panel.classList.add('hidden');
-      this.panel.classList.remove('animate-in', 'slide-in-from-right-2');
+      this.toggleBtn.setAttribute('aria-expanded', 'false');
     }
 
     normalizeName(value) {
@@ -335,6 +338,7 @@
           checkbox.type = 'checkbox';
           checkbox.className = 'shopping-item-checkbox h-4 w-4 text-mv-forest focus:ring-mv-leaf border-mv-leaf-30 rounded';
           checkbox.dataset.itemKey = item.key;
+          checkbox.setAttribute('aria-label', `Cocher ${item.name}`);
           if (item.checked) checkbox.checked = true;
 
           const label = document.createElement('span');
@@ -342,16 +346,24 @@
           label.textContent = `${quantityText ? `${quantityText} ` : ''}${item.name}`;
 
           const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
           removeBtn.className = 'shopping-item-remove text-mv-coral hover:text-mv-coral-80 p-1 rounded transition-colors';
           removeBtn.dataset.itemKey = item.key;
           removeBtn.setAttribute('aria-label', `Retirer ${item.name}`);
 
-          const icon = document.createElement('svg');
-          icon.className = 'h-4 w-4';
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const icon = document.createElementNS(svgNS, 'svg');
+          icon.setAttribute('class', 'h-4 w-4');
           icon.setAttribute('fill', 'none');
           icon.setAttribute('stroke', 'currentColor');
           icon.setAttribute('viewBox', '0 0 24 24');
-          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>';
+          icon.setAttribute('aria-hidden', 'true');
+          const path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('stroke-linecap', 'round');
+          path.setAttribute('stroke-linejoin', 'round');
+          path.setAttribute('stroke-width', '2');
+          path.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+          icon.appendChild(path);
           removeBtn.appendChild(icon);
 
           row.appendChild(checkbox);
@@ -385,9 +397,9 @@
     }
 
     showFeedback(message) {
-      // Créer une notification temporaire (accessible)
+      // Créer une notification temporaire (accessible, hors collision avec le bouton flottant)
       const notification = document.createElement('div');
-      notification.className = 'fixed top-20 right-4 bg-mv-forest text-mv-cream px-4 py-2 rounded-lg shadow-lg z-50 animate-in slide-in-from-right-2';
+      notification.className = 'fixed bottom-6 right-4 sm:right-6 bg-mv-forest text-mv-cream px-4 py-2.5 rounded-xl shadow-lg z-[60] text-sm transition-all duration-300';
       notification.setAttribute('role', 'status');
       notification.setAttribute('aria-live', 'polite');
       notification.textContent = message;
@@ -395,11 +407,12 @@
       document.body.appendChild(notification);
 
       setTimeout(() => {
-        notification.classList.add('animate-out', 'slide-out-to-right-2');
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateY(8px)';
         setTimeout(() => {
-          document.body.removeChild(notification);
+          notification.remove();
         }, 300);
-      }, 2000);
+      }, 2200);
     }
 
     saveToStorage() {

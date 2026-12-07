@@ -9,11 +9,11 @@ const errorMessage = newsletterSettings?.errorMessage || "Une erreur est survenu
 const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre connexion internet et réessayer.";
 ---
 
-<div class="mv-card overflow-hidden border border-mv-leaf-20 bg-white/90 shadow-mv-forest-10">
-  <div class="p-6 sm:p-8">
-    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+<div class="mv-card overflow-hidden border border-mv-leaf-20 bg-mv-cream shadow-sm">
+  <div class="p-6 sm:p-8 lg:p-10">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <div class="max-w-2xl">
-        <p class="mv-kicker mb-2">Newsletter</p>
+        <p class="mv-kicker mb-2">La lettre Manger Vrai</p>
         <h2 class="mv-section-title mb-3">
           {newsletterSettings?.title || 'Restez informé(e)'}
         </h2>
@@ -41,59 +41,13 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
           <button
             type="submit"
             id="newsletter-inline-submit"
-            class="mv-btn mv-btn-primary bg-mv-leaf hover:bg-mv-forest w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2"
+            class="mv-btn mv-btn-primary bg-mv-forest text-mv-cream hover:bg-mv-leaf w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2"
           >
             {buttonLabel}
           </button>
         </form>
         <p id="newsletter-inline-message" class="text-sm mt-2 min-h-[1.25rem] text-mv-forest-80" aria-live="polite"></p>
       </div>
-    </div>
-  </div>
-</div>
-
-<div id="newsletter-signup-modal" class="fixed inset-0 hidden z-40 items-center justify-center bg-black/65 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="newsletter-signup-title" aria-describedby="newsletter-signup-desc" aria-hidden="true">
-  <div id="newsletter-signup-panel" class="mv-card p-5 sm:p-6 my-8 max-w-lg w-full relative" data-modal-panel tabindex="-1">
-    <button id="signup-modal-close" type="button" class="absolute top-3 right-3 rounded-lg p-1 text-mv-forest-60 hover:text-mv-forest hover:bg-mv-leaf-10 focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2 transition-colors" aria-label="Fermer la fenêtre d'inscription">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-      </svg>
-    </button>
-    <div class="text-center sm:text-left">
-      <h3 id="newsletter-signup-title" class="text-xl font-serif font-bold text-mv-forest mb-2">
-        {newsletterSettings?.title || 'Restez informé(e)'}
-      </h3>
-      <p id="newsletter-signup-desc" class="text-mv-forest-80 mb-4">
-        {newsletterSettings?.description || 'Abonnez-vous à ma newsletter et recevez une recette par mois et les dernières nouvelles de mes activités.'}
-      </p>
-
-      <form id="newsletter-form" class="max-w-md mx-auto sm:mx-0" novalidate>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <label for="newsletter-email" class="sr-only">Adresse email</label>
-          <input
-            type="email"
-            name="email"
-            id="newsletter-email"
-            placeholder={newsletterSettings?.inputPlaceholder || 'Votre adresse email'}
-            class="mv-input flex-1"
-            autocomplete="email"
-            inputmode="email"
-            autocapitalize="off"
-            spellcheck="false"
-            aria-describedby="newsletter-message"
-            required
-          />
-          <input type="text" name="website" autocomplete="off" tabindex="-1" class="sr-only" aria-hidden="true" />
-          <button
-            type="submit"
-            id="newsletter-submit"
-            class="mv-btn mv-btn-primary w-full sm:w-auto hover:bg-mv-forest hover:scale-105 transition-all duration-300 transform shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2"
-          >
-            {buttonLabel}
-          </button>
-        </div>
-        <p id="newsletter-message" class="text-sm mt-3 min-h-[1.25rem] text-mv-forest-80" aria-live="polite"></p>
-      </form>
     </div>
   </div>
 </div>
@@ -224,15 +178,6 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
     const inlineSubmitButton = document.getElementById('newsletter-inline-submit');
     const inlineStatusMessage = document.getElementById('newsletter-inline-message');
 
-    const signupModal = document.getElementById('newsletter-signup-modal');
-    const signupModalPanel = document.getElementById('newsletter-signup-panel');
-    const signupModalClose = document.getElementById('signup-modal-close');
-    const modalEmailInput = document.getElementById('newsletter-email');
-    const modalStatusMessage = document.getElementById('newsletter-message');
-    const modalForm = document.getElementById('newsletter-form');
-    const modalSubmitButton = document.getElementById('newsletter-submit');
-    let signupReleaseTrap = null;
-
     const thanksModal = document.getElementById('newsletter-modal');
     const thanksModalPanel = thanksModal?.querySelector('[data-modal-panel]');
     const thanksModalClose = document.getElementById('modal-close');
@@ -244,13 +189,6 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
       !inlineEmailInput ||
       !inlineSubmitButton ||
       !inlineStatusMessage ||
-      !signupModal ||
-      !signupModalPanel ||
-      !signupModalClose ||
-      !modalEmailInput ||
-      !modalStatusMessage ||
-      !modalForm ||
-      !modalSubmitButton ||
       !thanksModal ||
       !thanksModalPanel ||
       !thanksModalClose ||
@@ -259,29 +197,13 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
       return;
     }
 
-    const storageKeys = {
-      closed: 'newsletterModalClosed',
-      subscribed: 'newsletterSubscribed',
-    };
-
-    const readFlag = (key) => {
+    const writeSubscribedFlag = () => {
       try {
-        return localStorage.getItem(key) === 'true';
-      } catch {
-        return false;
-      }
-    };
-
-    const writeFlag = (key) => {
-      try {
-        localStorage.setItem(key, 'true');
+        localStorage.setItem('newsletterSubscribed', 'true');
       } catch {
         // Ignore localStorage errors (navigation privée, quota, etc.)
       }
     };
-
-    const shouldHideModalPermanently = () =>
-      readFlag(storageKeys.closed) || readFlag(storageKeys.subscribed);
 
     const setStatusMessage = (targetElement, message, type = 'info') => {
       targetElement.textContent = message || '';
@@ -298,36 +220,8 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
     };
 
     const updateBodyScrollLock = () => {
-      const isSignupOpen = !signupModal.classList.contains('hidden');
       const isThanksOpen = !thanksModal.classList.contains('hidden');
-      document.body.style.overflow = isSignupOpen || isThanksOpen ? 'hidden' : '';
-    };
-
-    const showSignupModal = ({ force = false } = {}) => {
-      if (!force && shouldHideModalPermanently()) return;
-      signupModal.classList.remove('hidden');
-      signupModal.classList.add('flex');
-      signupModal.setAttribute('aria-hidden', 'false');
-      clearStatusMessage(modalStatusMessage);
-      updateBodyScrollLock();
-      signupReleaseTrap = trapFocus(signupModalPanel, {
-        initialFocus: modalEmailInput,
-        onClose: () => hideSignupModal(true),
-      });
-    };
-
-    const hideSignupModal = (persistDismissal = false) => {
-      signupModal.classList.add('hidden');
-      signupModal.classList.remove('flex');
-      signupModal.setAttribute('aria-hidden', 'true');
-      if (persistDismissal) {
-        writeFlag(storageKeys.closed);
-      }
-      if (signupReleaseTrap) {
-        signupReleaseTrap();
-        signupReleaseTrap = null;
-      }
-      updateBodyScrollLock();
+      document.body.style.overflow = isThanksOpen ? 'hidden' : '';
     };
 
     const showThanksModal = () => {
@@ -337,7 +231,7 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
       updateBodyScrollLock();
       thanksReleaseTrap = trapFocus(thanksModalPanel, {
         initialFocus: thanksModalOk,
-        returnFocusTo: modalSubmitButton,
+        returnFocusTo: inlineSubmitButton,
         onClose: hideThanksModal,
       });
     };
@@ -352,43 +246,6 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
       }
       updateBodyScrollLock();
     };
-
-    let triggerFired = false;
-    let timeoutId = 0;
-    const scrollThreshold = Math.max(240, Math.round(window.innerHeight * 0.3));
-    const clearTriggers = () => {
-      if (timeoutId) {
-        window.clearTimeout(timeoutId);
-        timeoutId = 0;
-      }
-      window.removeEventListener('scroll', onScroll);
-    };
-    const openFromTrigger = () => {
-      if (triggerFired || shouldHideModalPermanently()) {
-        clearTriggers();
-        return;
-      }
-      triggerFired = true;
-      clearTriggers();
-      showSignupModal({ force: false });
-    };
-    const onScroll = () => {
-      if (window.scrollY >= scrollThreshold) {
-        openFromTrigger();
-      }
-    };
-
-    if (!shouldHideModalPermanently()) {
-      timeoutId = window.setTimeout(openFromTrigger, 2500);
-      window.addEventListener('scroll', onScroll, { passive: true });
-    }
-
-    signupModalClose.addEventListener('click', () => hideSignupModal(true));
-    signupModal.addEventListener('click', (e) => {
-      if (e.target === signupModal) {
-        hideSignupModal(true);
-      }
-    });
 
     thanksModalClose.addEventListener('click', hideThanksModal);
     thanksModalOk.addEventListener('click', hideThanksModal);
@@ -435,8 +292,7 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
 
         if (response.ok && data.success) {
           setStatusMessage(statusElement, data.message || 'Inscription prise en compte.', 'success');
-          writeFlag(storageKeys.subscribed);
-          writeFlag(storageKeys.closed);
+          writeSubscribedFlag();
           formElement.reset();
           onSuccess();
         } else {
@@ -462,20 +318,7 @@ const networkErrorMessage = "Erreur de connexion. Veuillez vérifier votre conne
         emailElement: inlineEmailInput,
         submitElement: inlineSubmitButton,
         statusElement: inlineStatusMessage,
-      });
-    });
-
-    modalForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      await submitNewsletterForm({
-        formElement: modalForm,
-        emailElement: modalEmailInput,
-        submitElement: modalSubmitButton,
-        statusElement: modalStatusMessage,
-        onSuccess: () => {
-          hideSignupModal();
-          showThanksModal();
-        },
+        onSuccess: showThanksModal,
       });
     });
   });

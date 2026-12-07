@@ -27,15 +27,6 @@ const visibleLocations = locations.filter(loc => loc.isVisible !== false);
 const societeLocations = visibleLocations.filter(loc => loc.type === 'societe');
 const priveLocations = visibleLocations.filter(loc => loc.type === 'prive');
 
-const fallbackRestaurantDates = [
-  '2026-03-05',
-  '2026-03-19',
-  '2026-04-09',
-  '2026-04-23',
-  '2026-05-07',
-  '2026-05-21'
-];
-
 const toIsoDate = (value?: string) => {
   if (!value) return undefined;
   const trimmed = value.split('T')[0];
@@ -49,19 +40,23 @@ const toIsoDate = (value?: string) => {
 
 const baseUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : Astro.url.origin;
 
+const todayStart = new Date();
+todayStart.setHours(0, 0, 0, 0);
+
 const restaurantDateSlots = (restaurantData?.dateSlots && restaurantData.dateSlots.length > 0)
-  ? restaurantData.dateSlots.filter((slot) => slot?.isVisible !== false)
+  ? restaurantData.dateSlots.filter((slot) => {
+      if (slot?.isVisible === false || !slot?.date) return false;
+      const parsed = new Date(slot.date);
+      return !Number.isNaN(parsed.getTime()) && parsed.getTime() >= todayStart.getTime();
+    })
   : [];
 
-const restaurantSlots = (restaurantDateSlots.length > 0 ? restaurantDateSlots : fallbackRestaurantDates.map(date => ({
-  date,
-  status: 'Disponible'
-})))
+const restaurantSlots = restaurantDateSlots
   .slice(0, 8)
   .map(slot => ({
     date: slot?.date,
     status: slot?.status || 'Disponible'
-  }))
+  }));
 
 const showRestaurant = restaurantData?.isVisible !== false
 
@@ -131,6 +126,9 @@ const buildLocationFeatures = (location?: LocationData) => {
   const base = location?.features || []
   const details = location?.details || []
   return [...base, ...details]
+    .map((item) => (typeof item === 'string' ? item.trim() : ''))
+    .filter(Boolean)
+    .map((item) => item.charAt(0).toUpperCase() + item.slice(1))
 }
 ---
 
@@ -193,12 +191,12 @@ const buildLocationFeatures = (location?: LocationData) => {
   <!-- Gastronomade Section -->
   <Section class="bg-white fade-in-up scroll-fade-in" id="location-section" tight={true}>
     <div class="max-w-3xl" slot="content">
-      <p class="mv-kicker">Deux expériences</p>
+      <p class="mv-kicker">Trois expériences</p>
       <h2 class="mv-section-title">
         {homeData?.locationSectionTitle || 'Privatisation & restaurant éphémère'}
       </h2>
       <p class="mv-lead text-mv-forest-70">
-        {homeData?.locationSectionDescription || 'Deux offres complémentaires, un même esprit : chaleur, nature et cuisine sincère.'}
+        {homeData?.locationSectionDescription || 'Trois formats complémentaires, un même esprit : chaleur, nature et cuisine sincère.'}
       </p>
     </div>
 
@@ -206,7 +204,7 @@ const buildLocationFeatures = (location?: LocationData) => {
       <div class="pointer-events-none absolute -top-10 left-10 h-24 w-24 rounded-full bg-mv-leaf-10 blur-3xl"></div>
       <div class="pointer-events-none absolute -bottom-10 right-6 h-28 w-28 rounded-full bg-mv-coral-20 blur-3xl"></div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
         <!-- Sociétés -->
           <div class="scroll-slide-in-left">
             {societeLocations.length > 0 ? (

@@ -165,6 +165,36 @@ const seasonLabels: { [key: string]: string } = {
   'hiver': 'Hiver'
 };
 
+function cleanTagLabel(value?: string | null): string {
+  return (value ?? '')
+    .toString()
+    .trim()
+    .replace(/^tag[\s:_-]+/i, '')
+    .replace(/^#+/, '')
+    .trim();
+}
+
+function normalizeTagKey(value?: string | null): string {
+  return cleanTagLabel(value)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function formatDietLabel(value?: string | null): string {
+  const cleaned = cleanTagLabel(value);
+  const key = normalizeTagKey(cleaned);
+  return dietLabels[key] || cleaned;
+}
+
+function formatSeasonLabel(value?: string | null): string {
+  const cleaned = cleanTagLabel(value);
+  const key = normalizeTagKey(cleaned);
+  return seasonLabels[key] || cleaned;
+}
+
 const ingredientsWithIndex = (recipe?.ingredients || []).map((ingredient, index) => ({
   ...ingredient,
   _index: index
@@ -312,7 +342,7 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
       <FavoritesManager />
       <ShoppingList />
 
-      <article class="mv-container max-w-6xl pb-12 sm:pb-16 lg:pb-20">
+      <article class="mv-container max-w-6xl pt-6 sm:pt-8 pb-12 sm:pb-16 lg:pb-20">
         <Breadcrumbs items={breadcrumbs} />
 
     <header class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 mb-10">
@@ -431,19 +461,19 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          {recipe.prepTime && (
+          {(recipe.prepTime ?? 0) > 0 && (
             <div class="bg-mv-cream rounded-xl p-3">
               <p class="text-xs text-mv-forest-60">Préparation</p>
               <p class="text-base font-semibold text-mv-forest">{formatTime(recipe.prepTime)}</p>
             </div>
           )}
-          {recipe.cookTime && (
+          {(recipe.cookTime ?? 0) > 0 && (
             <div class="bg-mv-cream rounded-xl p-3">
               <p class="text-xs text-mv-forest-60">Cuisson</p>
               <p class="text-base font-semibold text-mv-forest">{formatTime(recipe.cookTime)}</p>
             </div>
           )}
-          {recipe.restTime && (
+          {(recipe.restTime ?? 0) > 0 && (
             <div class="bg-mv-cream rounded-xl p-3">
               <p class="text-xs text-mv-forest-60">Repos</p>
               <p class="text-base font-semibold text-mv-forest">{formatTime(recipe.restTime)}</p>
@@ -455,7 +485,7 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
               <p class="text-base font-semibold text-mv-forest">{formatTime(totalTime)}</p>
             </div>
           )}
-          {recipe.servings && (
+          {(recipe.servings ?? 0) > 0 && (
             <div class="bg-mv-cream rounded-xl p-3">
               <p class="text-xs text-mv-forest-60">Portions</p>
               <p class="text-base font-semibold text-mv-forest">{recipe.servings} pers.</p>
@@ -471,14 +501,14 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
 
         {(recipe.diet?.length || recipe.season?.length) && (
           <div class="mt-6 flex flex-wrap gap-2">
-            {recipe.diet?.map((diet) => (
+            {recipe.diet?.map((diet) => formatDietLabel(diet)).filter(Boolean).map((label) => (
               <span class="mv-chip mv-chip--accent">
-                {dietLabels[diet] || diet}
+                {label}
               </span>
             ))}
-            {recipe.season?.map((season) => (
+            {recipe.season?.map((season) => formatSeasonLabel(season)).filter(Boolean).map((label) => (
               <span class="mv-chip mv-chip--muted">
-                {seasonLabels[season] || season}
+                {label}
               </span>
             ))}
           </div>
@@ -515,7 +545,7 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
       <aside class="lg:col-span-4">
-        <div class="bg-mv-cream rounded-2xl p-5 sticky top-6">
+        <div class="bg-mv-cream rounded-2xl p-5 sticky top-24">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-serif font-bold text-mv-forest">Ingrédients</h2>
             {recipe.servings && (
@@ -634,7 +664,7 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
     </section>
 
     {(hasPracticalInfo || hasNutrition) && (
-      <section class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class={`mt-10 grid grid-cols-1 ${hasPracticalInfo && hasNutrition ? 'md:grid-cols-2' : ''} gap-6`}>
         {hasPracticalInfo && (
           <div class="mv-card p-5">
             <h3 class="text-lg font-semibold text-mv-forest mb-3">Infos pratiques</h3>
@@ -642,7 +672,7 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
               <div class="mb-4">
                 <p class="text-xs uppercase tracking-wide text-mv-forest-50 mb-2">Matériel</p>
                 <div class="flex flex-wrap gap-2">
-                  {(recipe.equipment || []).map((item) => (
+                  {(recipe.equipment || []).map((item) => cleanTagLabel(item)).filter(Boolean).map((item) => (
                     <span class="px-3 py-1 text-xs bg-mv-cream text-mv-forest rounded-full">{item}</span>
                   ))}
                 </div>

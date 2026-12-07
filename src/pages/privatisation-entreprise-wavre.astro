@@ -10,64 +10,64 @@ const companyLocation = locations.find((location) => location?.type === 'societe
 const defaultReasons = [
   {
     title: 'Cadre inspirant',
-    text: 'Maison en bois, poele a bois, cadre verdoyant.',
+    text: 'Maison en bois, poêle à bois, cadre verdoyant.',
   },
   {
-    title: 'Confort et praticite',
-    text: 'Cuisine equipee, parking prive, ecran + flipchart, a 1 min de la E411.',
+    title: 'Confort et praticité',
+    text: 'Cuisine équipée, parking privé, écran + flipchart, à 1 min de la E411.',
   },
   {
     title: 'Prestations sur mesure',
-    text: 'Petit-dejeuner, lunch ou diner maison, local et de saison.',
+    text: 'Petit-déjeuner, lunch ou dîner maison, local et de saison.',
   },
   {
-    title: 'Services supplementaires',
-    text: 'Experience culinaire, balade plantes sauvages, conference alimentation sante.',
+    title: 'Services supplémentaires',
+    text: 'Expérience culinaire, balade plantes sauvages, conférence alimentation santé.',
   },
 ];
 
 const defaultFormulas = [
   {
-    title: 'Pack demi-journee',
+    title: 'Pack demi-journée',
     durationLabel: '4h',
     priceLabel: '290€ HTVA (21%)',
     priceValue: 290,
-    description: 'Format court et efficace pour reunion d’equipe, atelier cible ou CODIR.',
+    description: 'Format court et efficace pour réunion d’équipe, atelier ciblé ou CODIR.',
   },
   {
-    title: 'Pack journee strategique',
+    title: 'Pack journée stratégique',
     durationLabel: '8h',
-    priceLabel: 'A partir de 75€/pers HTVA',
+    priceLabel: 'À partir de 75€/pers HTVA',
     priceValue: 75,
-    description: 'Journee complete pour prendre du recul, aligner l’equipe et decider.',
+    description: 'Journée complète pour prendre du recul, aligner l’équipe et décider.',
   },
   {
-    title: 'Pack experience team building',
-    durationLabel: 'Journee + activite',
-    priceLabel: 'A partir de 110€/pers HTVA',
+    title: 'Pack expérience team building',
+    durationLabel: 'Journée + activité',
+    priceLabel: 'À partir de 110€/pers HTVA',
     priceValue: 110,
-    description: 'Combine temps de travail, cohesion et experience culinaire sur mesure.',
+    description: 'Combine temps de travail, cohésion et expérience culinaire sur mesure.',
   },
 ];
 
 const defaultOptions = [
-  'Petit dejeuner',
-  'Decouverte plantes sauvages comestibles',
-  'Conference interactive',
+  'Petit-déjeuner',
+  'Découverte plantes sauvages comestibles',
+  'Conférence interactive',
 ];
 
 const defaultFaqs = [
   {
-    question: 'Quelle capacite pour un evenement entreprise ?',
-    answer: "La location entreprise est prevue pour des groupes jusqu'a 12 personnes.",
+    question: 'Quelle capacité pour un événement entreprise ?',
+    answer: "La location entreprise est prévue pour des groupes jusqu'à 12 personnes.",
   },
   {
     question: 'Que comprend la location du lieu ?',
-    answer: 'Location journee/soiree avec pauses cafe/the, eau plate et petillante, et collations.',
+    answer: 'Location journée/soirée avec pauses café/thé, eau plate et pétillante, et collations.',
   },
   {
-    question: 'Quelles activites peut-on ajouter ?',
-    answer: 'Ateliers culinaires, balade comestible et conference sur l’alimentation sante.',
+    question: 'Quelles activités peut-on ajouter ?',
+    answer: 'Ateliers culinaires, balade comestible et conférence sur l’alimentation santé.',
   },
 ];
 
@@ -97,14 +97,14 @@ const reasonsTitle = companyLocation?.companyReasonsTitle || 'Pourquoi notre lie
 const formulasTitle = companyLocation?.companyFormulasTitle || 'Nos formules';
 const formulasIntro =
   companyLocation?.companyFormulasIntro ||
-  'Des formats clairs pour vos reunions d’equipe, CODIR et team buildings.';
+  'Des formats clairs pour vos réunions d’équipe, CODIR et team buildings.';
 const optionsTitle = companyLocation?.companyOptionsTitle || 'Options';
 
 const contactCtaLabel = companyLocation?.ctaLabel || 'Nous contacter';
 const contactCtaUrl = companyLocation?.ctaLink || '/contact?need=entreprise';
 
 const pageDescription =
-  'Un espace confidentiel au coeur de la nature pour vos reunions d’equipe, CODIR et team buildings.';
+  'Un espace confidentiel au cœur de la nature pour vos réunions d’équipe, CODIR et team buildings.';
 
 const formulaOffersForJsonLd = companyFormulas
   .filter((pack) => typeof pack.priceValue === 'number')
