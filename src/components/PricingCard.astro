@@ -15,7 +15,7 @@ interface Props {
 const { title, subtitle, price, period, features, ctaText, ctaLink, highlight = false, imageUrl, imageAlt }: Props = Astro.props;
 ---
 
-<div class={`mv-card p-4 sm:p-6 lg:p-8 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl ${highlight ? 'ring-2 ring-mv-leaf scale-105' : ''} relative flex h-full flex-col`} role="article">
+<article class={`mv-card p-4 sm:p-6 lg:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${highlight ? 'ring-2 ring-mv-leaf' : ''} relative flex h-full flex-col`}>
   {imageUrl && (
     <div class="mb-5 overflow-hidden rounded-2xl border border-mv-leaf-20 bg-mv-cream">
       <img
@@ -58,15 +58,10 @@ const { title, subtitle, price, period, features, ctaText, ctaLink, highlight = 
     </div>
     <a
       href={ctaLink}
-      class={`mt-4 mv-btn block w-full text-center text-sm sm:text-base transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2 ${
-        highlight
-          ? 'mv-btn-primary'
-          : 'mv-btn-secondary'
-      }`}
-      role="button"
+      class="mt-4 mv-btn mv-btn-primary w-full text-center text-sm sm:text-base transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-mv-leaf focus:ring-offset-2"
       aria-label={`${ctaText} pour ${title}`}
     >
       {ctaText}
     </a>
   </div>
-</div>
+</article>

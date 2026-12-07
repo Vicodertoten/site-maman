@@ -206,7 +206,7 @@ const buildLocationFeatures = (location?: LocationData) => {
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
         <!-- Sociétés -->
-          <div class="scroll-slide-in-left">
+          <div class="h-full scroll-slide-in-left">
             {societeLocations.length > 0 ? (
               <PricingCard
                 title={societeLocations[0].title}
@@ -233,7 +233,7 @@ const buildLocationFeatures = (location?: LocationData) => {
           </div>
 
           <!-- Privé -->
-          <div class="scroll-fade-in">
+          <div class="h-full scroll-fade-in">
             {priveLocations.length > 0 ? (
               <PricingCard
                 title={priveLocations[0].title}
@@ -261,7 +261,7 @@ const buildLocationFeatures = (location?: LocationData) => {
 
           <!-- Restaurant -->
           {showRestaurant && (
-            <div class="scroll-slide-in-right">
+            <div class="h-full scroll-slide-in-right">
               <PricingCard
                 title={restaurantData?.title || "Restaurant éphémère"}
                 subtitle={restaurantData?.subtitle || "Un jeudi par mois"}
@@ -272,7 +272,6 @@ const buildLocationFeatures = (location?: LocationData) => {
                 ctaLink="/restaurant-wavre#restaurant-section"
                 imageUrl={restaurantData?.imageUrl ? `${restaurantData.imageUrl}?w=600&h=400&fit=crop&auto=format` : undefined}
                 imageAlt={restaurantData?.imageAlt || restaurantData?.title || "Restaurant éphémère"}
-                highlight={true}
               />
             </div>
           )}
