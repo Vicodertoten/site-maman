@@ -1,6 +1,6 @@
 // studio/sanity.config.ts
 import { defineConfig } from 'sanity'
-import { deskTool, type StructureBuilder } from 'sanity/desk'
+import { structureTool, type StructureBuilder } from 'sanity/structure'
 import { schemaTypes } from './schemas'
 import { NewsletterTool } from './src/components/NewsletterTool'
 
@@ -32,7 +32,7 @@ export default defineConfig({
   dataset,
 
   plugins: [
-    deskTool({
+    structureTool({
       structure: (S) =>
         S.list()
           .title('Studio Gastronomade')
