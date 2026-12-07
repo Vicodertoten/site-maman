@@ -45,6 +45,11 @@ Thumbs.db
 .cache/
 .reports/
 
+# Local raw recipe/image exports (already imported into Sanity)
+images/
+recettes/
+src/monsite/
+
 # Test coverage
 coverage/
 .nyc_output/
