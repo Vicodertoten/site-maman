@@ -46,9 +46,9 @@ Thumbs.db
 .reports/
 
 # Local raw recipe/image exports (already imported into Sanity)
-images/
-recettes/
-src/monsite/
+/images/
+/recettes/
+/src/monsite/
 
 # Test coverage
 coverage/
