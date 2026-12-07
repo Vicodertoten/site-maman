@@ -30,20 +30,6 @@ const instagramHandle =
   contactData?.instagramHandle ||
   contactData?.socialLinks?.find((link) => link.platform === 'Instagram')?.label ||
   '@manger_vrai';
-
-const normalizeNeed = (value?: string | null): string => {
-  const raw = (value || '').trim().toLowerCase();
-  if (!raw) return '';
-  if (raw === 'societe') return 'entreprise';
-  if (raw === 'prive') return 'prive';
-  if (raw === 'privé') return 'prive';
-  if (raw === 'recettes premium') return 'premium';
-  return raw;
-};
-
-const requestedNeed = normalizeNeed(new URL(Astro.request.url).searchParams.get('need'));
-const allowedNeeds = new Set(['entreprise', 'prive', 'premium', 'autre']);
-const prefilledNeed = allowedNeeds.has(requestedNeed) ? requestedNeed : '';
 ---
 
 <MainLayout
@@ -141,11 +127,11 @@ const prefilledNeed = allowedNeeds.has(requestedNeed) ? requestedNeed : '';
           <div>
             <label for="contact-need" class="block text-sm font-medium text-mv-forest mb-2">Besoin</label>
             <select id="contact-need" name="need" class="mv-input w-full" required>
-              <option value="" selected={prefilledNeed === ''}>Choisir</option>
-              <option value="entreprise" selected={prefilledNeed === 'entreprise'}>Entreprise</option>
-              <option value="prive" selected={prefilledNeed === 'prive'}>Privé</option>
-              <option value="premium" selected={prefilledNeed === 'premium'}>Recettes premium</option>
-              <option value="autre" selected={prefilledNeed === 'autre'}>Autre</option>
+              <option value="">Choisir</option>
+              <option value="entreprise">Entreprise</option>
+              <option value="prive">Privé</option>
+              <option value="premium">Recettes premium</option>
+              <option value="autre">Autre</option>
             </select>
             <p class="mt-1 text-xs text-mv-coral hidden" data-error-for="need"></p>
           </div>
@@ -227,11 +213,24 @@ const prefilledNeed = allowedNeeds.has(requestedNeed) ? requestedNeed : '';
     </Section>
   )}
 
-  <script type="module" define:vars={{ prefilledNeed }}>
+  <script type="module">
     const form = document.getElementById('contact-quick-form');
     const submitBtn = document.getElementById('contact-submit');
     const statusEl = document.getElementById('contact-form-status');
     const needInput = document.getElementById('contact-need');
+
+    const normalizeNeed = (value = '') => {
+      const raw = String(value || '').trim().toLowerCase();
+      if (!raw) return '';
+      if (raw === 'societe') return 'entreprise';
+      if (raw === 'prive' || raw === 'privé') return 'prive';
+      if (raw === 'recettes premium') return 'premium';
+      return raw;
+    };
+
+    const allowedNeeds = new Set(['entreprise', 'prive', 'premium', 'autre']);
+    const requestedNeed = normalizeNeed(new URLSearchParams(window.location.search).get('need'));
+    const prefilledNeed = allowedNeeds.has(requestedNeed) ? requestedNeed : '';
 
     const setStatus = (message, type = 'neutral') => {
       if (!statusEl) return;

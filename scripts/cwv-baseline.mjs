@@ -6,7 +6,7 @@ const DEFAULT_SITE = 'https://murielcruysmans.com';
 const DEFAULT_URLS = [
   '/',
   '/recettes/',
-  '/cours-cuisine-wavre/',
+  '/evenements-prives-wavre/',
   '/privatisation-entreprise-wavre/',
 ];
 

@@ -10,8 +10,9 @@ last_updated: 2026-02-13
 - Location: Wavre (Brabant wallon, Belgique)
 
 ## Strategic Pages
-- Cours de cuisine: https://murielcruysmans.com/cours-cuisine-wavre/
+- Événements privés & cours de cuisine: https://murielcruysmans.com/evenements-prives-wavre/
 - Privatisation entreprise: https://murielcruysmans.com/privatisation-entreprise-wavre/
+- Restaurant éphémère: https://murielcruysmans.com/restaurant-wavre/
 - Recettes: https://murielcruysmans.com/recettes/
 - Auteur: https://murielcruysmans.com/auteur/
 - About: https://murielcruysmans.com/about/

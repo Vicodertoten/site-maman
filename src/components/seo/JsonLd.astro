@@ -14,18 +14,21 @@ const SITE_URL = import.meta.env.SITE || 'https://murielcruysmans.com';
 // 1. Stratégie LOCALE (Home, Contact, Privatisation)
 if (type === 'LocalBusiness') {
   // try to glean contact details from passed data (sanity contactData or similar)
-  const phone = data?.contactInfo?.phone || "+32475000000";
+  const phone = data?.contactInfo?.phone || "+32 478 44 40 65";
   const addressText: string =
-    data?.contactInfo?.address || "Chemin de la ...\nWavre\n1300\nBE";
-  const [streetAddress = "Chemin de la ...", locality = "Wavre", postalCode = "1300", country = "BE"] =
-    addressText.split('\n').map((s) => s.trim());
+    data?.contactInfo?.address || "190 chemin de Vieusart\nWavre\n1300\nBE";
+  const lines = addressText.split('\n').map((s) => s.trim()).filter(Boolean);
+  const streetAddress = lines[0] || "190 chemin de Vieusart";
+  const locality = lines.length >= 4 ? lines[1] : "Wavre";
+  const postalCode = lines.length >= 4 ? lines[2] : "1300";
+  const country = lines.length >= 4 ? lines[3] : "BE";
   const geoLat = data?.geo?.latitude || 50.716;
   const geoLong = data?.geo?.longitude || 4.612;
   schema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": "Gastronomade - Muriel Cruysmans",
-    "image": `${SITE_URL}/images/muriel-cuisine.jpg`,
+    "image": `${SITE_URL}/images/logo-manger-vrai.png`,
     "@id": `${SITE_URL}/#localbusiness`,
     "url": SITE_URL,
     "telephone": phone,

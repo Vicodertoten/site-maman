@@ -45,6 +45,18 @@
   to = "/thermomix/"
   status = 301
 
+[[redirects]]
+  from = "/cours-cuisine-wavre"
+  to = "/evenements-prives-wavre/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/cours-cuisine-wavre/"
+  to = "/evenements-prives-wavre/"
+  status = 301
+  force = true
+
 # Configuration des formulaires Netlify
 [dev]
   # Activer les formulaires en mode développement

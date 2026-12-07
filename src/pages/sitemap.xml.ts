@@ -12,6 +12,8 @@ const staticPaths = [
   '/auteur/',
   '/contact/',
   '/recettes/',
+  '/recettes/rapides/',
+  '/recettes/thermomix/',
   '/thermomix/',
   '/restaurant-wavre/',
   '/evenements-prives-wavre/',

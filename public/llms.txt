@@ -8,8 +8,9 @@ last_updated: 2026-02-13
 summary: Gastronomade propose des cours de cuisine santé à Wavre, la privatisation d'un lieu pour entreprises et des recettes en ligne.
 
 primary_pages:
-- https://murielcruysmans.com/cours-cuisine-wavre/
+- https://murielcruysmans.com/evenements-prives-wavre/
 - https://murielcruysmans.com/privatisation-entreprise-wavre/
+- https://murielcruysmans.com/restaurant-wavre/
 - https://murielcruysmans.com/recettes/
 - https://murielcruysmans.com/auteur/
 - https://murielcruysmans.com/about/

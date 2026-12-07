@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-build:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SANITY_PROJECT_ID: gjz41m8i
+      PUBLIC_SANITY_DATASET: production
+      SANITY_PROJECT_ID: gjz41m8i
+      SANITY_DATASET: production
+      SANITY_STUDIO_PROJECT_ID: gjz41m8i
+      SANITY_STUDIO_DATASET: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install site dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build Astro site
+        run: npm run build
+
+      - name: Install & build Sanity Studio
+        run: |
+          cd studio
+          npm ci
+          npm run build

@@ -368,5 +368,11 @@ const extraJsonLd = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 
     // Scroll reveal animations handled centrally by `MicroInteractions.astro` (IntersectionObserver).
   </script>
+  <script>
+    import { initCWVRum } from '../scripts/cwv-rum.js';
+    initCWVRum({
+      sampleRate: Number(import.meta.env.PUBLIC_CWV_SAMPLE_RATE ?? 1),
+    });
+  </script>
 </body>
 </html>

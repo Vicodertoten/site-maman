@@ -48,8 +48,27 @@ create table if not exists newsletter_subscribers (
 
 create index if not exists newsletter_subscribers_status on newsletter_subscribers (status);
 
+create table if not exists web_vitals_events (
+  id bigserial primary key,
+  metric_id text,
+  metric_name text not null check (metric_name in ('LCP', 'CLS', 'INP')),
+  metric_value double precision not null,
+  rating text,
+  path text,
+  navigation_type text,
+  measured_at timestamptz not null default now(),
+  user_agent text,
+  meta jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists web_vitals_events_metric_name_idx on web_vitals_events (metric_name);
+create index if not exists web_vitals_events_path_idx on web_vitals_events (path);
+create index if not exists web_vitals_events_measured_at_idx on web_vitals_events (measured_at);
+
 -- Sécurité : activer RLS sans policy publique (accès réservé au backend via service_role)
 alter table entitlements enable row level security;
 alter table access_tokens enable row level security;
 alter table sessions enable row level security;
 alter table newsletter_subscribers enable row level security;
+alter table web_vitals_events enable row level security;

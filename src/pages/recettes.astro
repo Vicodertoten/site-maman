@@ -59,18 +59,16 @@ const previewCards = (recipesPage?.previewCards && recipesPage.previewCards.leng
       }
     ];
 
-// Récupérer les paramètres de filtrage depuis l'URL
-const url = new URL(Astro.request.url);
-const searchQuery = url.searchParams.get('search') || '';
-const selectedCategory = url.searchParams.get('category') || '';
-const selectedDifficulty = url.searchParams.get('difficulty') || '';
-const selectedTime = url.searchParams.get('time') || '';
-const selectedBudget = url.searchParams.get('budget') || '';
-const selectedSort = url.searchParams.get('sort') || '';
-const tagsParam = url.searchParams.get('tags') || url.searchParams.getAll('tags').join(',');
-const selectedTags = (tagsParam || '').split(',').filter(Boolean);
-const selectedDiet = (url.searchParams.get('diet') || '').split(',').filter(Boolean);
-const selectedSeason = (url.searchParams.get('season') || '').split(',').filter(Boolean);
+// Valeurs initiales pour le rendu statique (les filtres URL sont hydratés côté client par recipe-filters.js)
+const searchQuery = '';
+const selectedCategory = '';
+const selectedDifficulty = '';
+const selectedTime = '';
+const selectedBudget = '';
+const selectedSort = '';
+const selectedTags: string[] = [];
+const selectedDiet: string[] = [];
+const selectedSeason: string[] = [];
 
 // Pour le filtrage dynamique, on passe toutes les recettes au composant
 const allRecipes = recipes;

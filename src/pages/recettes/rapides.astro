@@ -5,11 +5,12 @@ import EnhancedRecipeCard from '../../components/EnhancedRecipeCard.astro';
 import { getRecipesData } from '../../lib/sanity';
 
 const allRecipes = await getRecipesData();
-// filter recipes with prepTime <= 30 minutes (or cookTime)
+// Filtrer les recettes dont le temps actif total (préparation + cuisson) est compris entre 1 et 30 min
 const quickRecipes = allRecipes.filter(r => {
-  const prep = typeof r.prepTime === 'number' ? r.prepTime : 0;
-  const cook = typeof r.cookTime === 'number' ? r.cookTime : 0;
-  return prep <= 30 || cook <= 30;
+  const prep = typeof r.prepTime === 'number' && r.prepTime > 0 ? r.prepTime : 0;
+  const cook = typeof r.cookTime === 'number' && r.cookTime > 0 ? r.cookTime : 0;
+  const totalActive = prep + cook;
+  return totalActive > 0 && totalActive <= 30;
 });
 
 function getRecipeSlug(recipe: any): string {

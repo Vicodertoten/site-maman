@@ -7,11 +7,13 @@ export interface Props {
   robots?: string;
 }
 
-const { title, description, image = '/images/og-default.jpg', articleDate, robots = 'index,follow' } = Astro.props;
+const { title, description, image = '/images/logo-manger-vrai.png', articleDate, robots = 'index,follow' } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const socialImageURL = new URL(image, Astro.url);
+const socialImageURL = new URL(image, Astro.site ?? Astro.url);
 const siteName = "Muriel Cruysmans - Gastronomade";
+const hasBrandInTitle = /gastronomade|muriel\s+cruysmans/i.test(title);
+const fullTitle = hasBrandInTitle ? title : `${title} | ${siteName}`;
 ---
 
 <!-- Global Metadata -->
@@ -25,13 +27,13 @@ const siteName = "Muriel Cruysmans - Gastronomade";
 <link rel="canonical" href={canonicalURL} />
 
 <!-- Primary Meta Tags -->
-<title>{title} | {siteName}</title>
-<meta name="title" content={`${title} | ${siteName}`} />
+<title>{fullTitle}</title>
+<meta name="title" content={fullTitle} />
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content={articleDate ? 'article' : 'website'} />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={socialImageURL} />
@@ -39,10 +41,10 @@ const siteName = "Muriel Cruysmans - Gastronomade";
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={socialImageURL} />
 
 <!-- Sitemap -->
-<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="sitemap" href="/sitemap.xml" />
