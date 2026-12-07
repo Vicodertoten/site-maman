@@ -2,8 +2,9 @@
 import { Resend } from 'resend'
 
 function getEnv(name: string): string {
+  const metaEnv = (import.meta as { env?: Record<string, string | undefined> }).env
   return (
-    import.meta.env[name] ||
+    metaEnv?.[name] ||
     (typeof process !== 'undefined' ? process.env[name] : undefined) ||
     ''
   )
@@ -13,8 +14,21 @@ function getSiteUrl(): string {
   return (
     getEnv('PUBLIC_SITE_URL') ||
     getEnv('SITE_URL') ||
-    'http://localhost:4321'
+    'https://murielcruysmans.com'
   )
+}
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+export function sanitizeHeader(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim()
 }
 
 export async function sendAccessEmail(options: {
@@ -23,7 +37,7 @@ export async function sendAccessEmail(options: {
   packTitle?: string | null
 }): Promise<void> {
   const apiKey = getEnv('RESEND_API_KEY')
-  const from = getEnv('ACCESS_EMAIL_FROM') || 'Gastronomade <bonjour@gastronomade.fr>'
+  const from = getEnv('ACCESS_EMAIL_FROM') || 'Gastronomade <bonjour@murielcruysmans.com>'
   const replyTo = getEnv('ACCESS_EMAIL_REPLY_TO') || ''
 
   if (!apiKey) {
@@ -31,9 +45,12 @@ export async function sendAccessEmail(options: {
   }
 
   const resend = new Resend(apiKey)
-  const siteUrl = getSiteUrl()
+  const siteUrl = getSiteUrl().replace(/\/+$/, '')
   const magicLink = `${siteUrl}/acces?token=${encodeURIComponent(options.token)}`
-  const packLine = options.packTitle ? `Pack : ${options.packTitle}` : ''
+  const safeMagicLink = escapeHtml(magicLink)
+  const cleanPackTitle = (options.packTitle || '').trim()
+  const packLine = cleanPackTitle ? `Pack : ${cleanPackTitle}` : ''
+  const safePackLine = cleanPackTitle ? `Pack : ${escapeHtml(cleanPackTitle)}` : ''
 
   const subject = 'Votre accès aux recettes premium'
   const text = `Bonjour,\n\nVoici votre lien d'accès :\n${magicLink}\n\n${packLine}\n\nSi vous avez un souci, répondez à cet email.\n`
@@ -42,13 +59,13 @@ export async function sendAccessEmail(options: {
     <div style="font-family: Arial, sans-serif; color: #2A3D34; line-height: 1.6;">
       <h2 style="margin: 0 0 12px;">Votre accès est prêt</h2>
       <p>Voici votre lien d'accès aux recettes premium :</p>
-      <p><a href="${magicLink}" style="display: inline-block; padding: 12px 18px; background: #4A7C59; color: #fff; border-radius: 8px; text-decoration: none;">Accéder à mes recettes</a></p>
-      ${options.packTitle ? `<p><strong>${packLine}</strong></p>` : ''}
-      <p style="font-size: 14px; color: #4A7C59;">Si le bouton ne fonctionne pas, copiez-collez ce lien :<br />${magicLink}</p>
+      <p><a href="${safeMagicLink}" style="display: inline-block; padding: 12px 18px; background: #4A7C59; color: #fff; border-radius: 8px; text-decoration: none;">Accéder à mes recettes</a></p>
+      ${safePackLine ? `<p><strong>${safePackLine}</strong></p>` : ''}
+      <p style="font-size: 14px; color: #4A7C59;">Si le bouton ne fonctionne pas, copiez-collez ce lien :<br />${safeMagicLink}</p>
     </div>
   `
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from,
     to: options.email,
     subject,
@@ -56,6 +73,10 @@ export async function sendAccessEmail(options: {
     html,
     replyTo: replyTo || undefined
   })
+
+  if (error) {
+    throw new Error(`Erreur Resend (sendAccessEmail): ${error.message}`)
+  }
 }
 
 export async function sendContactRequestEmail(options: {
@@ -66,7 +87,7 @@ export async function sendContactRequestEmail(options: {
   message?: string | null
 }): Promise<void> {
   const apiKey = getEnv('RESEND_API_KEY')
-  const from = getEnv('CONTACT_EMAIL_FROM') || getEnv('ACCESS_EMAIL_FROM') || 'Gastronomade <onboarding@resend.dev>'
+  const from = getEnv('CONTACT_EMAIL_FROM') || getEnv('ACCESS_EMAIL_FROM') || 'Gastronomade <bonjour@murielcruysmans.com>'
   const to = getEnv('CONTACT_EMAIL_TO') || 'muriel.cruysmans@gmail.com'
   const defaultReplyTo = getEnv('CONTACT_EMAIL_REPLY_TO') || getEnv('ACCESS_EMAIL_REPLY_TO') || ''
 
@@ -82,26 +103,36 @@ export async function sendContactRequestEmail(options: {
   const preferredDate = options.preferredDate?.trim() || 'Non renseignée'
   const note = options.message?.trim() || 'Aucun message complémentaire.'
 
-  const subject = `Nouveau contact: ${options.need} - ${options.name}`
+  const safeName = escapeHtml(options.name)
+  const safeEmail = escapeHtml(options.email)
+  const safeNeed = escapeHtml(options.need)
+  const safePreferredDate = escapeHtml(preferredDate)
+  const safeNoteHtml = escapeHtml(note).replace(/\r?\n/g, '<br/>')
+
+  const subject = sanitizeHeader(`Nouveau contact: ${options.need} - ${options.name}`)
   const text = `Nouveau message depuis le formulaire contact.\n\nNom: ${options.name}\nEmail: ${options.email}\nBesoin: ${options.need}\nDate souhaitée: ${preferredDate}\n\nMessage:\n${note}\n`
 
   const html = `
     <div style="font-family: Arial, sans-serif; color: #2A3D34; line-height: 1.6;">
       <h2 style="margin: 0 0 12px;">Nouveau contact</h2>
-      <p><strong>Nom:</strong> ${options.name}</p>
-      <p><strong>Email:</strong> ${options.email}</p>
-      <p><strong>Besoin:</strong> ${options.need}</p>
-      <p><strong>Date souhaitée:</strong> ${preferredDate}</p>
-      <p><strong>Message:</strong><br/>${note.replace(/\n/g, '<br/>')}</p>
+      <p><strong>Nom:</strong> ${safeName}</p>
+      <p><strong>Email:</strong> ${safeEmail}</p>
+      <p><strong>Besoin:</strong> ${safeNeed}</p>
+      <p><strong>Date souhaitée:</strong> ${safePreferredDate}</p>
+      <p><strong>Message:</strong><br/>${safeNoteHtml}</p>
     </div>
   `
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from,
     to,
     subject,
     text,
     html,
-    replyTo: options.email || defaultReplyTo || undefined
+    replyTo: sanitizeHeader(options.email || defaultReplyTo) || undefined
   })
+
+  if (error) {
+    throw new Error(`Erreur Resend (sendContactRequestEmail): ${error.message}`)
+  }
 }

@@ -29,8 +29,9 @@ export async function POST({ request }: { request: Request }) {
   let event: Stripe.Event
   try {
     event = stripe.webhooks.constructEvent(payload, signature, webhookSecret)
-  } catch (error: any) {
-    return new Response(`Webhook Error: ${error.message}`, { status: 400 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Invalid signature'
+    return new Response(`Webhook Error: ${message}`, { status: 400 })
   }
 
   try {
@@ -40,13 +41,17 @@ export async function POST({ request }: { request: Request }) {
         const packId = session.metadata?.packId
         const packTitle = session.metadata?.packTitle || null
         const email = normalizeEmail(session.customer_details?.email || session.customer_email || '')
+        const paymentIntentId =
+          typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : session.payment_intent?.id || null
 
         if (email && packId) {
           await upsertEntitlement({
             email,
             packId,
             stripeSessionId: session.id,
-            stripePaymentIntentId: session.payment_intent as string
+            stripePaymentIntentId: paymentIntentId
           })
 
           const { token } = await createAccessToken(email)
@@ -56,7 +61,10 @@ export async function POST({ request }: { request: Request }) {
       }
       case 'charge.refunded': {
         const charge = event.data.object as Stripe.Charge
-        const paymentIntentId = charge.payment_intent as string
+        const paymentIntentId =
+          typeof charge.payment_intent === 'string'
+            ? charge.payment_intent
+            : charge.payment_intent?.id || null
         if (paymentIntentId) {
           await revokeEntitlementByPaymentIntent(paymentIntentId)
         }

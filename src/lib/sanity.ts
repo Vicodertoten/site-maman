@@ -1,20 +1,42 @@
 // src/lib/sanity.ts
 import { createClient } from '@sanity/client'
 
+function getSanityEnv(name: string): string {
+  const metaEnv = (import.meta as { env?: Record<string, string | undefined> }).env
+  return (
+    metaEnv?.[name] ||
+    (typeof process !== 'undefined' ? process.env[name] : undefined) ||
+    ''
+  )
+}
+
+const sanityProjectId =
+  getSanityEnv('SANITY_PROJECT_ID') || getSanityEnv('PUBLIC_SANITY_PROJECT_ID')
+const sanityDataset =
+  getSanityEnv('SANITY_DATASET') ||
+  getSanityEnv('PUBLIC_SANITY_DATASET') ||
+  'production'
+const sanityApiVersion = getSanityEnv('SANITY_API_VERSION') || '2024-01-01'
+const sanityReadToken =
+  getSanityEnv('SANITY_READ_TOKEN') || getSanityEnv('SANITY_AUTH_TOKEN')
+const sanityWriteToken = getSanityEnv('SANITY_AUTH_TOKEN')
+
+// Client serveur authentifié (compatible dataset privé + cache mémoire 30s)
 export const sanityClient = createClient({
-  projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID,
-  dataset: import.meta.env.PUBLIC_SANITY_DATASET || 'production',
-  useCdn: true, // CDN pour les lectures publiques
-  apiVersion: '2024-01-01',
+  projectId: sanityProjectId,
+  dataset: sanityDataset,
+  useCdn: !sanityReadToken,
+  apiVersion: sanityApiVersion,
+  token: sanityReadToken || undefined,
 })
 
-// Client pour les opérations d'écriture (nécessite un token)
+// Client pour les opérations d'écriture (nécessite un token éditeur)
 export const sanityWriteClient = createClient({
-  projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID,
-  dataset: import.meta.env.PUBLIC_SANITY_DATASET || 'production',
+  projectId: sanityProjectId,
+  dataset: sanityDataset,
   useCdn: false,
-  apiVersion: '2024-01-01',
-  token: import.meta.env.SANITY_AUTH_TOKEN, // Token requis pour les écritures
+  apiVersion: sanityApiVersion,
+  token: sanityWriteToken || undefined,
 })
 
 export interface CommonHeroData {

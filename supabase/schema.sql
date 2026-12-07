@@ -23,13 +23,22 @@ create table if not exists access_tokens (
   created_at timestamptz not null default now()
 );
 
+create index if not exists access_tokens_expires_at on access_tokens (expires_at);
+
 create table if not exists sessions (
   id uuid primary key default gen_random_uuid(),
   email text not null,
   session_hash text not null unique,
   created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '90 days'),
   last_seen timestamptz,
   revoked_at timestamptz
 );
 
 create index if not exists sessions_email on sessions (email);
+create index if not exists sessions_expires_at on sessions (expires_at);
+
+-- Sécurité : activer RLS sans policy publique (accès réservé au backend via service_role)
+alter table entitlements enable row level security;
+alter table access_tokens enable row level security;
+alter table sessions enable row level security;

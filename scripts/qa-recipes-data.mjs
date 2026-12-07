@@ -124,21 +124,24 @@ async function main() {
   const root = process.cwd()
   ;[
     path.join(root, '.env'),
+    path.join(root, '.env.local'),
     path.join(root, '.env.production'),
     path.join(root, 'studio/.env'),
+    path.join(root, 'studio/.env.local'),
     path.join(root, 'studio/.env.production')
   ].forEach(loadEnvFile)
 
-  const projectId = process.env.PUBLIC_SANITY_PROJECT_ID
-  const dataset = process.env.PUBLIC_SANITY_DATASET || 'production'
-  const token = process.env.SANITY_AUTH_TOKEN
+  const projectId = process.env.SANITY_PROJECT_ID || process.env.PUBLIC_SANITY_PROJECT_ID
+  const dataset = process.env.SANITY_DATASET || process.env.PUBLIC_SANITY_DATASET || 'production'
+  const readToken = process.env.SANITY_READ_TOKEN || process.env.SANITY_AUTH_TOKEN
+  const writeToken = process.env.SANITY_AUTH_TOKEN
 
   if (!projectId) {
-    console.error('Erreur: PUBLIC_SANITY_PROJECT_ID est manquant.')
+    console.error('Erreur: SANITY_PROJECT_ID (ou PUBLIC_SANITY_PROJECT_ID) est manquant.')
     process.exit(1)
   }
 
-  if (options.write && !token) {
+  if (options.write && !writeToken) {
     console.error('Erreur: --write requiert SANITY_AUTH_TOKEN dans les variables d’environnement.')
     process.exit(1)
   }
@@ -147,16 +150,17 @@ async function main() {
     projectId,
     dataset,
     apiVersion: '2024-01-01',
-    useCdn: false
+    useCdn: false,
+    token: readToken || undefined
   })
 
-  const writeClient = token
+  const writeClient = writeToken
     ? createClient({
         projectId,
         dataset,
         apiVersion: '2024-01-01',
         useCdn: false,
-        token
+        token: writeToken
       })
     : null
 

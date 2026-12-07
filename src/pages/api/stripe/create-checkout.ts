@@ -20,6 +20,8 @@ const siteUrl = getEnv('PUBLIC_SITE_URL') || getEnv('SITE_URL') || 'http://local
 const successUrl = getEnv('STRIPE_SUCCESS_URL') || `${siteUrl}/recettes?paiement=ok`
 const cancelUrl = getEnv('STRIPE_CANCEL_URL') || `${siteUrl}/recettes?paiement=annule`
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 export async function POST({ request }: { request: Request }) {
   if (!stripe) {
     return new Response(JSON.stringify({ error: 'Stripe non configuré' }), {
@@ -38,7 +40,7 @@ export async function POST({ request }: { request: Request }) {
     })
   }
 
-  const packId = payload.packId
+  const packId = (payload.packId || '').trim()
   if (!packId) {
     return new Response(JSON.stringify({ error: 'Pack manquant' }), {
       status: 400,
@@ -46,28 +48,44 @@ export async function POST({ request }: { request: Request }) {
     })
   }
 
+  const rawEmail = (payload.email || '').trim().toLowerCase()
+  if (rawEmail && !emailRegex.test(rawEmail)) {
+    return new Response(JSON.stringify({ error: 'Email invalide' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    })
+  }
+
   const pack = await getPackById(packId)
-  if (!pack || !pack.stripePriceId || pack.isActive === false) {
+  if (!pack || !pack.stripePriceId || pack.isActive !== true) {
     return new Response(JSON.stringify({ error: 'Pack indisponible' }), {
       status: 404,
       headers: { 'Content-Type': 'application/json' }
     })
   }
 
-  const session = await stripe.checkout.sessions.create({
-    mode: 'payment',
-    line_items: [{ price: pack.stripePriceId, quantity: 1 }],
-    success_url: successUrl,
-    cancel_url: cancelUrl,
-    customer_email: payload.email || undefined,
-    metadata: {
-      packId: pack._id,
-      packTitle: pack.title
-    }
-  })
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      line_items: [{ price: pack.stripePriceId, quantity: 1 }],
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      customer_email: rawEmail || undefined,
+      metadata: {
+        packId: pack._id,
+        packTitle: pack.title
+      }
+    })
 
-  return new Response(JSON.stringify({ url: session.url }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' }
-  })
+    return new Response(JSON.stringify({ url: session.url }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    })
+  } catch (error) {
+    console.error('Erreur création session Stripe:', error)
+    return new Response(JSON.stringify({ error: 'Impossible de démarrer le paiement' }), {
+      status: 502,
+      headers: { 'Content-Type': 'application/json' }
+    })
+  }
 }

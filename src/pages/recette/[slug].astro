@@ -36,19 +36,24 @@ if (!recipe && slug && normalizedSlug && normalizedSlug !== slug) {
 
 let isNotFound = !recipe;
 const packIds = recipe?.packIds || [];
-if (!isNotFound && packIds.length > 0) {
-  const sessionToken = getSessionTokenFromRequest(Astro.request);
-  if (!sessionToken) {
+const isProtectedPremium = Boolean(recipe?.isPremium) || packIds.length > 0;
+if (!isNotFound && isProtectedPremium) {
+  if (packIds.length === 0) {
     isNotFound = true;
   } else {
-    const email = await getSessionEmail(sessionToken);
-    if (!email) {
+    const sessionToken = getSessionTokenFromRequest(Astro.request);
+    if (!sessionToken) {
       isNotFound = true;
     } else {
-      const entitledPackIds = await getEntitledPackIds(email);
-      const hasAccess = packIds.some((packId) => entitledPackIds.includes(packId));
-      if (!hasAccess) {
+      const email = await getSessionEmail(sessionToken);
+      if (!email) {
         isNotFound = true;
+      } else {
+        const entitledPackIds = await getEntitledPackIds(email);
+        const hasAccess = packIds.some((packId) => entitledPackIds.includes(packId));
+        if (!hasAccess) {
+          isNotFound = true;
+        }
       }
     }
   }

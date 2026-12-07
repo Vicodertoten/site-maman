@@ -3,7 +3,12 @@ export const prerender = false;
 
 import MainLayout from '../layouts/MainLayout.astro';
 import Section from '../components/Section.astro';
-import { ACCESS_SESSION_COOKIE, consumeAccessToken, createSession } from '../lib/server/access';
+import {
+  ACCESS_SESSION_COOKIE,
+  SESSION_TTL_SECONDS,
+  consumeAccessToken,
+  createSession
+} from '../lib/server/access';
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || import.meta.env.SITE_URL || Astro.url.origin;
 const isSecure = siteUrl.startsWith('https://');
@@ -12,18 +17,23 @@ const token = Astro.url.searchParams.get('token');
 let status: 'missing' | 'invalid' | 'success' = 'missing';
 
 if (token) {
-  const email = await consumeAccessToken(token);
-  if (email) {
-    const sessionToken = await createSession(email);
-    Astro.cookies.set(ACCESS_SESSION_COOKIE, sessionToken, {
-      httpOnly: true,
-      secure: isSecure,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 365
-    });
-    status = 'success';
-  } else {
+  try {
+    const email = await consumeAccessToken(token);
+    if (email) {
+      const sessionToken = await createSession(email);
+      Astro.cookies.set(ACCESS_SESSION_COOKIE, sessionToken, {
+        httpOnly: true,
+        secure: isSecure,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: SESSION_TTL_SECONDS
+      });
+      status = 'success';
+    } else {
+      status = 'invalid';
+    }
+  } catch (error) {
+    console.error('Erreur activation accès:', error);
     status = 'invalid';
   }
 }

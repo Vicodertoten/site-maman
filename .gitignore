@@ -1,9 +1,12 @@
 # Dependencies
 node_modules/
+studio/node_modules/
+.venv/
 .pnpm-debug.log*
 
 # Build outputs
 dist/
+studio/dist/
 .astro/
 .vercel/
 .netlify/
