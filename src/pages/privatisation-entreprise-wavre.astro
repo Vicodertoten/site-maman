@@ -37,15 +37,15 @@ const defaultOptions = [
 const defaultFaqs = [
   {
     question: 'Quelle est la capacité pour une réunion ou un événement d’entreprise ?',
-    answer: 'La maison accueille confortablement des groupes professionnels jusqu’à 15 personnes.',
+    answer: 'Le lieu accueille confortablement des groupes professionnels jusqu’à 15 personnes.',
   },
   {
     question: 'Que comprend la location du lieu ?',
-    answer: 'La location inclut eau, eau gazeuse, thé, café et collations, ainsi que l’accès à l’écran, au flipchart, à la terrasse et au parking privé.',
+    answer: 'La location inclut eau, eau gazeuse, thé, café et collations, ainsi que l’accès à la cuisine hyper équipée, aux WC, à la terrasse en saison, à l’écran, au flipchart et au parking privé.',
   },
   {
     question: 'Proposez-vous la restauration sur place ?',
-    answer: 'Oui : restauration maison dès 25 € HTVA par personne. Nous vous proposons une formule de saison, adaptée à vos envies et au format de votre réunion.',
+    answer: 'Oui : restauration maison à partir de 35 € HTVA par personne. Nous vous proposons une formule de saison, adaptée à vos envies et au format de votre réunion.',
   },
   {
     question: 'Quelles activités peut-on ajouter à la journée ?',
@@ -87,7 +87,7 @@ const companyHero = {
 };
 
 const pageDescription =
-  'Privatisation de lieu pour réunions d’entreprise jusqu’à 15 personnes à Wavre : location avec boissons et collations incluses, et restauration maison dès 25 € HTVA/pers.';
+  'Privatisation de lieu pour réunions d’entreprise jusqu’à 15 personnes à Wavre : location avec boissons et collations incluses, et restauration maison à partir de 35 € HTVA/pers.';
 
 const serviceJsonLd = {
   '@context': 'https://schema.org',
@@ -107,18 +107,18 @@ const serviceJsonLd = {
   offers: [
     {
       '@type': 'Offer',
-      name: 'Location du lieu (jusqu’à 15 personnes)',
+      name: 'Privatisation (jusqu’à 15 personnes)',
       priceCurrency: 'EUR',
       price: 400,
-      description: 'La location inclut eau, eau gazeuse, thé, café et collations.',
+      description: 'La location inclut eau, eau gazeuse, thé, café et collations. Cuisine hyper équipée, WC, terrasse en saison.',
       url: 'https://murielcruysmans.com/privatisation-entreprise-wavre/',
     },
     {
       '@type': 'Offer',
       name: 'Restauration maison de saison',
       priceCurrency: 'EUR',
-      price: 25,
-      description: 'Restauration maison dès 25 € HTVA par personne, adaptée à vos envies et au format de votre réunion.',
+      price: 35,
+      description: 'Restauration maison à partir de 35 € HTVA par personne, adaptée à vos envies et au format de votre réunion.',
       url: 'https://murielcruysmans.com/privatisation-entreprise-wavre/',
     },
   ],
@@ -170,7 +170,7 @@ const faqJsonLd = showCompanyFaq
     <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch" slot="content">
       <article class="mv-card p-6 sm:p-8 flex flex-col">
         <p class="text-xs uppercase tracking-[0.18em] text-mv-forest-60">Location du lieu</p>
-        <h3 class="mt-2 text-2xl font-serif font-bold text-mv-forest">Privatisation de la maison</h3>
+        <h3 class="mt-2 text-2xl font-serif font-bold text-mv-forest">Privatisation</h3>
         <p class="mt-3 text-3xl font-serif font-bold text-mv-coral">{locationPriceLabel}</p>
         <p class="mt-4 text-sm sm:text-base text-mv-forest-80 leading-relaxed">
           La location inclut eau, eau gazeuse, thé, café et collations.
@@ -179,6 +179,10 @@ const faqJsonLd = showCompanyFaq
           <li class="flex items-start gap-2.5">
             <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
             <span>Accueil jusqu’à 15 personnes dans un cadre calme et confidentiel</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
+            <span>Cuisine hyper équipée, WC, terrasse en saison</span>
           </li>
           <li class="flex items-start gap-2.5">
             <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
@@ -194,9 +198,9 @@ const faqJsonLd = showCompanyFaq
       <article class="mv-card p-6 sm:p-8 flex flex-col">
         <p class="text-xs uppercase tracking-[0.18em] text-mv-forest-60">Sur mesure</p>
         <h3 class="mt-2 text-2xl font-serif font-bold text-mv-forest">Restauration maison</h3>
-        <p class="mt-3 text-3xl font-serif font-bold text-mv-coral">Dès 25 € <span class="text-base font-sans font-normal text-mv-forest-70">HTVA / pers.</span></p>
+        <p class="mt-3 text-3xl font-serif font-bold text-mv-coral">À partir de 35 € <span class="text-base font-sans font-normal text-mv-forest-70">HTVA / pers.</span></p>
         <p class="mt-4 text-sm sm:text-base text-mv-forest-80 leading-relaxed">
-          Restauration maison dès 25 € HTVA par personne. Nous vous proposons une formule de saison, adaptée à vos envies et au format de votre réunion.
+          Restauration maison à partir de 35 € HTVA par personne. Nous vous proposons une formule de saison, adaptée à vos envies et au format de votre réunion.
         </p>
         <ul class="mt-5 space-y-2.5 text-sm text-mv-forest-80 border-t border-mv-leaf-20 pt-5">
           <li class="flex items-start gap-2.5">

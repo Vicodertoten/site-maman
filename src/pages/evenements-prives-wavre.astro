@@ -49,20 +49,15 @@ const placeHighlights = [
   },
   {
     title: 'Services supplémentaires',
-    text: 'Ateliers, balade comestible et conférences alimentation santé.'
+    text: 'Ateliers culinaires et conférences sur l’alimentation santé.'
   }
 ];
 
 const activityOffers = [
   {
-    name: 'Conférence',
+    name: 'Conférence sur l’alimentation santé',
     duration: '2h',
     priceLabel: '250€'
-  },
-  {
-    name: 'Balade comestible',
-    duration: '1h',
-    priceLabel: '125€'
   },
   {
     name: 'Atelier cuisine',
@@ -78,7 +73,7 @@ const defaultFaqs = [
   },
   {
     question: "Quels services supplémentaires proposez-vous ?",
-    answer: "Ateliers culinaires, balade comestible et conférences sur l'alimentation santé."
+    answer: "Ateliers culinaires et conférences sur l’alimentation santé."
   },
   {
     question: "Quels sont les tarifs de référence ?",
@@ -153,7 +148,7 @@ const faqJsonLd = {
       <p class="text-sm text-mv-forest-70">
         Activités disponibles en complément de votre événement:
       </p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         {activityOffers.map((offer) => (
           <article class="mv-card p-5">
             <p class="text-xs uppercase tracking-[0.16em] text-mv-forest-60">{offer.name}</p>
