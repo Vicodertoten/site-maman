@@ -10,64 +10,46 @@ const companyLocation = locations.find((location) => location?.type === 'societe
 const defaultReasons = [
   {
     title: 'Cadre inspirant',
-    text: 'Maison en bois, poêle à bois, cadre verdoyant.',
+    text: 'Maison en bois lumineuse, poêle à bois et jardin verdoyant pour sortir du cadre habituel.',
   },
   {
     title: 'Confort et praticité',
-    text: 'Cuisine équipée, parking privé, écran + flipchart, à 1 min de la E411.',
+    text: 'Cuisine équipée, parking privé gratuit, écran et flipchart, à 1 minute de la E411 à Wavre.',
   },
   {
-    title: 'Prestations sur mesure',
-    text: 'Petit-déjeuner, lunch ou dîner maison, local et de saison.',
+    title: 'Restauration maison',
+    text: 'Petit-déjeuner, lunch ou dîner cuisiné sur place avec des produits locaux et de saison.',
   },
   {
-    title: 'Services supplémentaires',
-    text: 'Expérience culinaire, balade plantes sauvages, conférence alimentation santé.',
-  },
-];
-
-const defaultFormulas = [
-  {
-    title: 'Pack demi-journée',
-    durationLabel: '4h',
-    priceLabel: '290€ HTVA (21%)',
-    priceValue: 290,
-    description: 'Format court et efficace pour réunion d’équipe, atelier ciblé ou CODIR.',
-  },
-  {
-    title: 'Pack journée stratégique',
-    durationLabel: '8h',
-    priceLabel: 'À partir de 75€/pers HTVA',
-    priceValue: 75,
-    description: 'Journée complète pour prendre du recul, aligner l’équipe et décider.',
-  },
-  {
-    title: 'Pack expérience team building',
-    durationLabel: 'Journée + activité',
-    priceLabel: 'À partir de 110€/pers HTVA',
-    priceValue: 110,
-    description: 'Combine temps de travail, cohésion et expérience culinaire sur mesure.',
+    title: 'Activités complémentaires',
+    text: 'Atelier culinaire, balade plantes sauvages ou conférence autour de l’alimentation santé.',
   },
 ];
 
 const defaultOptions = [
-  'Petit-déjeuner',
+  'Petit-déjeuner d’accueil',
+  'Lunch ou dîner maison de saison',
+  'Atelier culinaire en équipe',
   'Découverte plantes sauvages comestibles',
-  'Conférence interactive',
+  'Conférence alimentation santé',
 ];
 
 const defaultFaqs = [
   {
-    question: 'Quelle capacité pour un événement entreprise ?',
-    answer: "La location entreprise est prévue pour des groupes jusqu'à 12 personnes.",
+    question: 'Quelle est la capacité pour une réunion ou un événement d’entreprise ?',
+    answer: 'La maison accueille confortablement des groupes professionnels jusqu’à 15 personnes.',
   },
   {
     question: 'Que comprend la location du lieu ?',
-    answer: 'Location journée/soirée avec pauses café/thé, eau plate et pétillante, et collations.',
+    answer: 'La location inclut eau, eau gazeuse, thé, café et collations, ainsi que l’accès à l’écran, au flipchart, à la terrasse et au parking privé.',
   },
   {
-    question: 'Quelles activités peut-on ajouter ?',
-    answer: 'Ateliers culinaires, balade comestible et conférence sur l’alimentation santé.',
+    question: 'Proposez-vous la restauration sur place ?',
+    answer: 'Oui : restauration maison dès 25 € HTVA par personne. Nous vous proposons une formule de saison, adaptée à vos envies et au format de votre réunion.',
+  },
+  {
+    question: 'Quelles activités peut-on ajouter à la journée ?',
+    answer: 'Vous pouvez compléter votre réunion par un atelier culinaire, une balade comestible ou une conférence sur l’alimentation santé.',
   },
 ];
 
@@ -75,11 +57,6 @@ const companyReasons =
   companyLocation?.companyReasons && companyLocation.companyReasons.length > 0
     ? companyLocation.companyReasons.filter((item) => item?.title && item?.text && item?.isVisible !== false)
     : defaultReasons;
-
-const companyFormulas =
-  companyLocation?.companyFormulas && companyLocation.companyFormulas.length > 0
-    ? companyLocation.companyFormulas.filter((item) => item?.title && item?.priceLabel && item?.isVisible !== false)
-    : defaultFormulas;
 
 const companyOptions =
   companyLocation?.companyOptions && companyLocation.companyOptions.length > 0
@@ -93,35 +70,30 @@ const faqs =
 
 const showCompanyFaq = companyLocation?.showCompanyFaq !== false && faqs.length > 0;
 
-const reasonsTitle = companyLocation?.companyReasonsTitle || 'Pourquoi notre lieu ?';
-const formulasTitle = companyLocation?.companyFormulasTitle || 'Nos formules';
+const reasonsTitle = companyLocation?.companyReasonsTitle || 'Pourquoi choisir Gastronomade ?';
+const formulasTitle = companyLocation?.companyFormulasTitle || 'Location & restauration sur mesure';
 const formulasIntro =
   companyLocation?.companyFormulasIntro ||
-  'Des formats clairs pour vos réunions d’équipe, CODIR et team buildings.';
-const optionsTitle = companyLocation?.companyOptionsTitle || 'Options';
+  'Une formule simple et transparente pour vos réunions d’équipe, CODIR et journées de réflexion jusqu’à 15 personnes.';
+const optionsTitle = companyLocation?.companyOptionsTitle || 'Options & activités à la carte';
 
-const contactCtaLabel = companyLocation?.ctaLabel || 'Nous contacter';
-const contactCtaUrl = companyLocation?.ctaLink || '/contact?need=entreprise';
+const locationPriceLabel = companyLocation?.price
+  ? `${companyLocation.price} HTVA`
+  : '400€ HTVA';
+
+const companyHero = {
+  ...(companyLocation?.hero || {}),
+  showUpdatedDate: false,
+};
 
 const pageDescription =
-  'Un espace confidentiel au cœur de la nature pour vos réunions d’équipe, CODIR et team buildings.';
-
-const formulaOffersForJsonLd = companyFormulas
-  .filter((pack) => typeof pack.priceValue === 'number')
-  .map((pack) => ({
-    '@type': 'Offer',
-    name: pack.title,
-    priceCurrency: 'EUR',
-    price: pack.priceValue,
-    description: [pack.durationLabel, pack.priceLabel, pack.description].filter(Boolean).join(' - '),
-    url: 'https://murielcruysmans.com/privatisation-entreprise-wavre/',
-  }));
+  'Privatisation de lieu pour réunions d’entreprise jusqu’à 15 personnes à Wavre : location avec boissons et collations incluses, et restauration maison dès 25 € HTVA/pers.';
 
 const serviceJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: 'Privatisation entreprise à Wavre',
-  serviceType: "Privatisation de lieu et événements d'entreprise",
+  serviceType: "Privatisation de lieu et réunions d'entreprise",
   description: pageDescription,
   provider: {
     '@type': 'Organization',
@@ -132,7 +104,24 @@ const serviceJsonLd = {
     { '@type': 'City', name: 'Louvain-la-Neuve' },
     { '@type': 'City', name: 'Bruxelles' },
   ],
-  ...(formulaOffersForJsonLd.length > 0 ? { offers: formulaOffersForJsonLd } : {}),
+  offers: [
+    {
+      '@type': 'Offer',
+      name: 'Location du lieu (jusqu’à 15 personnes)',
+      priceCurrency: 'EUR',
+      price: 400,
+      description: 'La location inclut eau, eau gazeuse, thé, café et collations.',
+      url: 'https://murielcruysmans.com/privatisation-entreprise-wavre/',
+    },
+    {
+      '@type': 'Offer',
+      name: 'Restauration maison de saison',
+      priceCurrency: 'EUR',
+      price: 25,
+      description: 'Restauration maison dès 25 € HTVA par personne, adaptée à vos envies et au format de votre réunion.',
+      url: 'https://murielcruysmans.com/privatisation-entreprise-wavre/',
+    },
+  ],
 };
 
 const faqJsonLd = showCompanyFaq
@@ -157,81 +146,120 @@ const faqJsonLd = showCompanyFaq
   jsonLd={[serviceJsonLd, faqJsonLd].filter(Boolean)}
 >
   <PageHero
-    hero={companyLocation?.hero}
+    hero={companyHero}
     updatedAtIso={companyLocation?._updatedAt}
     defaultVariant="simple"
-    defaultKicker="Entreprise"
+    defaultKicker="Entreprise · Jusqu’à 15 personnes"
     defaultTitle="Privatisation entreprise à Wavre"
-    defaultSubtitle="Un espace confidentiel au cœur de la nature pour vos réunions d’équipe, CODIR et team buildings."
+    defaultSubtitle="Un espace confidentiel au cœur de la nature pour vos réunions d’équipe, CODIR et journées de réflexion."
     defaultCtaCount={2}
-    defaultPrimaryCtaLabel="Nous contacter"
+    defaultPrimaryCtaLabel="Demander un devis"
     defaultPrimaryCtaUrl="/contact?need=entreprise"
-    defaultSecondaryCtaLabel="Nos formules"
+    defaultSecondaryCtaLabel="Découvrir la formule"
     defaultSecondaryCtaUrl="#nos-formules"
     sectionClass="bg-white"
   />
 
-  <Section class="bg-white" containerClass="max-w-5xl">
+  <Section id="nos-formules" class="bg-mv-cream" containerClass="max-w-5xl">
     <div class="max-w-3xl" slot="content">
-      <h2 class="mv-section-title">{reasonsTitle}</h2>
-    </div>
-    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4" slot="content">
-      {companyReasons.map((item) => (
-        <article class="mv-card p-5">
-          <h3 class="text-lg font-semibold text-mv-forest">{item.title}</h3>
-          <p class="mt-2 text-sm text-mv-forest-80">{item.text}</p>
-        </article>
-      ))}
-    </div>
-  </Section>
-
-  <Section id="nos-formules" class="bg-mv-cream" containerClass="max-w-6xl">
-    <div class="max-w-3xl" slot="content">
+      <p class="mv-kicker mb-2">Formule entreprise</p>
       <h2 class="mv-section-title">{formulasTitle}</h2>
-      <p class="mt-2 text-sm text-mv-forest-70">{formulasIntro}</p>
+      <p class="mt-2 text-base text-mv-forest-70 leading-relaxed">{formulasIntro}</p>
     </div>
 
-    <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4" slot="content">
-      {companyFormulas.map((pack) => (
-        <article class="mv-card p-5 flex flex-col">
-          <p class="text-xs uppercase tracking-[0.16em] text-mv-forest-60">{pack.durationLabel || 'Format'}</p>
-          <h3 class="mt-2 text-lg font-semibold text-mv-forest">{pack.title}</h3>
-          <p class="mt-3 text-2xl font-serif font-bold text-mv-forest">{pack.priceLabel}</p>
-          {pack.description && (
-            <p class="mt-3 text-sm text-mv-forest-80">{pack.description}</p>
-          )}
-        </article>
-      ))}
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch" slot="content">
+      <article class="mv-card p-6 sm:p-8 flex flex-col">
+        <p class="text-xs uppercase tracking-[0.18em] text-mv-forest-60">Location du lieu</p>
+        <h3 class="mt-2 text-2xl font-serif font-bold text-mv-forest">Privatisation de la maison</h3>
+        <p class="mt-3 text-3xl font-serif font-bold text-mv-coral">{locationPriceLabel}</p>
+        <p class="mt-4 text-sm sm:text-base text-mv-forest-80 leading-relaxed">
+          La location inclut eau, eau gazeuse, thé, café et collations.
+        </p>
+        <ul class="mt-5 space-y-2.5 text-sm text-mv-forest-80 border-t border-mv-leaf-20 pt-5">
+          <li class="flex items-start gap-2.5">
+            <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
+            <span>Accueil jusqu’à 15 personnes dans un cadre calme et confidentiel</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
+            <span>Écran, flipchart, Wi-Fi et espaces modulables</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
+            <span>Parking privé et accès facile à 1 km de la E411</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="mv-card p-6 sm:p-8 flex flex-col">
+        <p class="text-xs uppercase tracking-[0.18em] text-mv-forest-60">Sur mesure</p>
+        <h3 class="mt-2 text-2xl font-serif font-bold text-mv-forest">Restauration maison</h3>
+        <p class="mt-3 text-3xl font-serif font-bold text-mv-coral">Dès 25 € <span class="text-base font-sans font-normal text-mv-forest-70">HTVA / pers.</span></p>
+        <p class="mt-4 text-sm sm:text-base text-mv-forest-80 leading-relaxed">
+          Restauration maison dès 25 € HTVA par personne. Nous vous proposons une formule de saison, adaptée à vos envies et au format de votre réunion.
+        </p>
+        <ul class="mt-5 space-y-2.5 text-sm text-mv-forest-80 border-t border-mv-leaf-20 pt-5">
+          <li class="flex items-start gap-2.5">
+            <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
+            <span>Cuisine fraîche, locale et de saison préparée sur place</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
+            <span>Petit-déjeuner, lunch gourmand ou dîner convivial</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-mv-leaf font-bold" aria-hidden="true">✓</span>
+            <span>Adaptation aux régimes et préférences de votre équipe</span>
+          </li>
+        </ul>
+      </article>
     </div>
 
-    <div class="mt-5 rounded-2xl border border-mv-leaf-20 bg-white p-5" slot="content">
-      <h3 class="text-lg font-semibold text-mv-forest">{optionsTitle}</h3>
-      <div class="mt-3 flex flex-wrap gap-2">
-        {companyOptions.map((item) => (
-          <span class="rounded-full border border-mv-leaf-20 bg-mv-cream px-3 py-1 text-xs sm:text-sm text-mv-forest-80">
-            {item}
-          </span>
-        ))}
+    <div class="mt-6 rounded-3xl border border-mv-leaf-20 bg-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6" slot="content">
+      <div class="space-y-3">
+        <h3 class="text-lg font-serif font-semibold text-mv-forest">{optionsTitle}</h3>
+        <div class="flex flex-wrap gap-2">
+          {companyOptions.map((item) => (
+            <span class="rounded-full border border-mv-leaf-20 bg-mv-cream px-3 py-1 text-xs sm:text-sm text-mv-forest-80">
+              {item}
+            </span>
+          ))}
+        </div>
       </div>
-      <div class="mt-5 flex flex-wrap gap-3">
-        <a href={contactCtaUrl} class="mv-btn mv-btn-primary bg-mv-forest text-mv-cream">{contactCtaLabel}</a>
-        <a href="/contact?need=entreprise" class="mv-btn mv-btn-secondary border-mv-forest text-mv-forest hover:bg-mv-forest hover:text-mv-cream">
-          Demander un devis
+      <div class="shrink-0">
+        <a href="/contact?need=entreprise" class="mv-btn mv-btn-primary bg-mv-forest text-mv-cream hover:bg-mv-leaf transition-colors">
+          Demander un devis sur mesure
         </a>
       </div>
     </div>
   </Section>
 
+  <Section class="bg-white" containerClass="max-w-5xl">
+    <div class="max-w-3xl" slot="content">
+      <p class="mv-kicker mb-2">Le cadre</p>
+      <h2 class="mv-section-title">{reasonsTitle}</h2>
+    </div>
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6" slot="content">
+      {companyReasons.map((item) => (
+        <article class="mv-card p-5 sm:p-6">
+          <h3 class="text-lg font-serif font-semibold text-mv-forest">{item.title}</h3>
+          <p class="mt-2 text-sm text-mv-forest-80 leading-relaxed">{item.text}</p>
+        </article>
+      ))}
+    </div>
+  </Section>
+
   {showCompanyFaq && (
-    <Section class="bg-white" containerClass="max-w-4xl">
+    <Section class="bg-mv-cream" containerClass="max-w-4xl">
       <div class="max-w-3xl" slot="content">
+        <p class="mv-kicker mb-2">Questions fréquentes</p>
         <h2 class="mv-section-title">FAQ</h2>
       </div>
       <div class="mt-6 space-y-3" slot="content">
         {faqs.map((faq) => (
           <details class="mv-card p-4 sm:p-5">
-            <summary class="cursor-pointer text-sm font-semibold text-mv-forest">{faq.question}</summary>
-            <p class="mt-3 text-sm text-mv-forest-70">{faq.answer}</p>
+            <summary class="cursor-pointer text-sm sm:text-base font-semibold text-mv-forest">{faq.question}</summary>
+            <p class="mt-3 text-sm text-mv-forest-70 leading-relaxed">{faq.answer}</p>
           </details>
         ))}
       </div>
