@@ -1,9 +1,7 @@
-// Fonction Netlify pour la newsletter (Supabase prioritaire + RLS, fallback Sanity transitoire)
-import { createClient as createSanityClient } from '@sanity/client';
-import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
+// Fonction Netlify pour la newsletter — stockage RGPD sécurisé dans Supabase (RLS activé)
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 let supabaseAdmin: SupabaseClient | null = null;
-let sanityClient: ReturnType<typeof createSanityClient> | null = null;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
 const rateBucket = new Map<string, { count: number; resetAt: number }>();
@@ -28,47 +26,18 @@ function isRateLimited(key: string): boolean {
   return existing.count > RATE_LIMIT_MAX;
 }
 
-// 1) Initialiser Supabase (stockage RGPD sécurisé avec RLS)
-try {
+function getSupabaseClient(): SupabaseClient | null {
+  if (supabaseAdmin) return supabaseAdmin;
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (supabaseUrl && supabaseKey) {
-    supabaseAdmin = createSupabaseClient(supabaseUrl, supabaseKey, {
-      auth: { persistSession: false },
-    });
-  }
-} catch (error) {
-  console.error('Failed to initialize Supabase client:', error);
-}
-
-// 2) Fallback transitoire Sanity uniquement si Supabase n'est pas encore configuré
-if (!supabaseAdmin) {
-  try {
-    const projectId =
-      process.env.SANITY_PROJECT_ID || process.env.PUBLIC_SANITY_PROJECT_ID;
-    const dataset =
-      process.env.SANITY_DATASET ||
-      process.env.PUBLIC_SANITY_DATASET ||
-      'production';
-    const token = process.env.SANITY_AUTH_TOKEN;
-    const apiVersion = process.env.SANITY_API_VERSION || '2024-01-01';
-
-    if (projectId && token) {
-      sanityClient = createSanityClient({
-        projectId,
-        dataset,
-        useCdn: false,
-        token,
-        apiVersion,
-      });
-    }
-  } catch (error) {
-    console.error('Failed to initialize Sanity fallback client:', error);
-  }
+  if (!supabaseUrl || !supabaseKey) return null;
+  supabaseAdmin = createClient(supabaseUrl, supabaseKey, {
+    auth: { persistSession: false },
+  });
+  return supabaseAdmin;
 }
 
 export default async (req: Request) => {
-  // Uniquement accepter les requêtes POST
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), {
       status: 405,
@@ -85,12 +54,11 @@ export default async (req: Request) => {
       });
     }
 
-    if (!supabaseAdmin && !sanityClient) {
-      console.error('Newsletter storage backend not configured');
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      console.error('Supabase newsletter storage not configured');
       return new Response(
-        JSON.stringify({
-          error: 'Service temporairement indisponible',
-        }),
+        JSON.stringify({ error: 'Service temporairement indisponible' }),
         {
           status: 503,
           headers: { 'Content-Type': 'application/json' },
@@ -98,7 +66,6 @@ export default async (req: Request) => {
       );
     }
 
-    // Récupérer les données du formulaire
     const formData = await req.formData();
     const email = ((formData.get('email') as string | null) || '')
       .trim()
@@ -133,66 +100,27 @@ export default async (req: Request) => {
       });
     }
 
-    if (supabaseAdmin) {
-      const { error } = await supabaseAdmin
-        .from('newsletter_subscribers')
-        .upsert(
-          {
-            email,
-            status: 'active',
-            subscribed_at: new Date().toISOString(),
-          },
-          { onConflict: 'email', ignoreDuplicates: true }
-        );
-
-      if (error) {
-        console.error('Supabase newsletter upsert error:', error);
-        return new Response(
-          JSON.stringify({ error: "Erreur serveur lors de l'inscription" }),
-          {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' },
-          }
-        );
-      }
-
-      return new Response(
-        JSON.stringify({
-          success: true,
-          message: 'Inscription prise en compte.',
-        }),
+    const { error } = await supabase
+      .from('newsletter_subscribers')
+      .upsert(
         {
-          status: 200,
+          email,
+          status: 'active',
+          subscribed_at: new Date().toISOString(),
+        },
+        { onConflict: 'email', ignoreDuplicates: true }
+      );
+
+    if (error) {
+      console.error('Supabase newsletter upsert error:', error);
+      return new Response(
+        JSON.stringify({ error: "Erreur serveur lors de l'inscription" }),
+        {
+          status: 500,
           headers: { 'Content-Type': 'application/json' },
         }
       );
     }
-
-    // Fallback Sanity transitoire
-    const existingSubscription = await sanityClient!.fetch(
-      `*[_type == "newsletter" && email == $email][0]`,
-      { email }
-    );
-
-    if (existingSubscription) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          message: 'Inscription prise en compte.',
-        }),
-        {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      );
-    }
-
-    await sanityClient!.create({
-      _type: 'newsletter',
-      email,
-      subscribedAt: new Date().toISOString(),
-      status: 'active',
-    });
 
     return new Response(
       JSON.stringify({
