@@ -38,7 +38,18 @@ create table if not exists sessions (
 create index if not exists sessions_email on sessions (email);
 create index if not exists sessions_expires_at on sessions (expires_at);
 
+create table if not exists newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  status text not null default 'active' check (status in ('active', 'unsubscribed')),
+  subscribed_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists newsletter_subscribers_status on newsletter_subscribers (status);
+
 -- Sécurité : activer RLS sans policy publique (accès réservé au backend via service_role)
 alter table entitlements enable row level security;
 alter table access_tokens enable row level security;
 alter table sessions enable row level security;
+alter table newsletter_subscribers enable row level security;
