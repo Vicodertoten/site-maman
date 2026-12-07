@@ -139,14 +139,14 @@ export const restaurant = {
             name: 'question',
             title: '❓ Question',
             type: 'string',
-            validation: (Rule: any) => Rule.required().min(10).max(200)
+            validation: (Rule: Rule) => Rule.required().min(10).max(200)
           },
           {
             name: 'answer',
             title: '✅ Réponse',
             type: 'text',
             rows: 3,
-            validation: (Rule: any) => Rule.required().min(20).max(1000)
+            validation: (Rule: Rule) => Rule.required().min(20).max(1000)
           },
           {
             name: 'isVisible',

@@ -41,7 +41,7 @@ export function trapFocus(container, { initialFocus = null, onClose = null, retu
     try {
       el.setAttribute('aria-hidden', 'true');
       if ('inert' in el) el.inert = true;
-    } catch (e) {
+    } catch {
       // ignore
     }
   });
@@ -51,7 +51,7 @@ export function trapFocus(container, { initialFocus = null, onClose = null, retu
   // set initial focus
   try {
     if (firstFocusable && typeof firstFocusable.focus === 'function') firstFocusable.focus();
-  } catch (e) {
+  } catch {
     // ignore
   }
 
@@ -61,13 +61,15 @@ export function trapFocus(container, { initialFocus = null, onClose = null, retu
       try {
         if (ariaHidden === null) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', ariaHidden);
         if ('inert' in el) el.inert = inert;
-      } catch (e) {
+      } catch {
         // ignore
       }
     });
     try {
       if (returnFocusTo && typeof returnFocusTo.focus === 'function') returnFocusTo.focus();
       else if (prevActive && typeof prevActive.focus === 'function') prevActive.focus();
-    } catch (e) {}
+    } catch {
+      // ignore
+    }
   };
 }

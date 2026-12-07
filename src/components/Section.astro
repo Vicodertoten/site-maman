@@ -1,6 +1,10 @@
 ---
+import type { HTMLAttributes } from 'astro/types';
+
 export interface Props {
-  as?: string;
+  as?: 'section' | 'div' | 'article' | 'header' | 'aside';
+  id?: string;
+  role?: HTMLAttributes<'section'>['role'];
   class?: string;
   containerClass?: string;
   container?: boolean;
@@ -9,21 +13,23 @@ export interface Props {
 }
 
 const {
-  as: Tag = 'section',
+  as = 'section',
+  id,
+  role,
   class: className = '',
   containerClass = '',
   container = true,
   tight = false,
   padless = false,
-  ...rest
 } = Astro.props;
 
+const Tag = as;
 const paddingClass = padless ? '' : (tight ? 'mv-section-tight' : 'mv-section');
 const sectionClass = `${paddingClass} ${className}`.trim();
 const containerClasses = `mv-container ${containerClass}`.trim();
 ---
 
-<Tag class={sectionClass} {...rest}>
+<Tag id={id} role={role} class={sectionClass}>
   <slot />
   {container ? (
     <div class={containerClasses}>

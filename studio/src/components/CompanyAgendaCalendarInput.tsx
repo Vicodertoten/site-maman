@@ -22,7 +22,7 @@ const normalizeDateKey = (value?: string) => {
 const buildCalendarCells = (
   year: number,
   month: number,
-  slotsByDate: Map<string, any>
+  slotsByDate: Map<string, AgendaSlot>
 ) => {
   const firstOfMonth = new Date(year, month, 1)
   const firstWeekday = (firstOfMonth.getDay() + 6) % 7

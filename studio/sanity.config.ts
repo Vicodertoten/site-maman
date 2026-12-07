@@ -1,11 +1,11 @@
 // studio/sanity.config.ts
 import { defineConfig } from 'sanity'
-import { deskTool } from 'sanity/desk'
+import { deskTool, type StructureBuilder } from 'sanity/desk'
 import { schemaTypes } from './schemas'
 import { NewsletterTool } from './src/components/NewsletterTool'
 
 // Helper function pour créer un item de page
-const pageListItem = (S: any, schemaType: string, title: string) =>
+const pageListItem = (S: StructureBuilder, schemaType: string, title: string) =>
   S.listItem()
     .title(title)
     .child(S.document().schemaType(schemaType).documentId(schemaType))

@@ -64,7 +64,7 @@ const fallbackSignatureParagraphs = [
   'Quel plaisir d’offrir un festival de goûts, de textures et de saveurs à nos papilles à partir de produits simples, frais et naturels.'
 ];
 
-const fallbackPublications = [
+const fallbackPublications: NonNullable<AuthorData['publications']> = [
   {
     title: 'Et si on mangeait vrai ?',
     type: 'Livre de recettes',
@@ -108,13 +108,13 @@ const authorName = authorData?.name || 'Muriel Cruysmans';
 const authorTitle = authorData?.title || 'Cuisine santé & transmission';
 const tagline = authorData?.tagline || fallbackTagline;
 const shortBio = authorData?.shortBio || fallbackShortBio;
-const longBio = authorData?.longBio || fallbackLongBio;
+const _longBio = authorData?.longBio || fallbackLongBio;
 const journeyIntro = authorData?.journeyIntro || fallbackJourneyIntro;
 const journeyItems = (authorData?.journeyItems && authorData.journeyItems.length > 0)
   ? authorData.journeyItems
   : fallbackJourneyItems;
 const visionTitle = authorData?.visionTitle || 'Vision & méthode';
-const visionParagraphs = (authorData?.visionParagraphs && authorData.visionParagraphs.length > 0)
+const _visionParagraphs = (authorData?.visionParagraphs && authorData.visionParagraphs.length > 0)
   ? authorData.visionParagraphs
   : fallbackVisionParagraphs;
 const visionCards = (authorData?.visionCards && authorData.visionCards.length > 0)
@@ -240,7 +240,7 @@ const pageJsonLd = faqJsonLd ? [faqJsonLd] : undefined;
       <h2 class="mv-section-title">{visionTitle}</h2>
     </div>
     <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6" slot="content">
-      {visionCards.filter((card) => card?.isVisible !== false).map((card, index) => (
+      {visionCards.filter((card) => card?.isVisible !== false).map((card) => (
         <div class="mv-card p-5 sm:p-6">
           <p class="text-xs uppercase tracking-[0.2em] text-mv-forest-50">{card.label}</p>
           <h3 class="mt-2 text-lg font-serif font-semibold text-mv-forest">{card.title}</h3>
@@ -270,7 +270,7 @@ const pageJsonLd = faqJsonLd ? [faqJsonLd] : undefined;
       <h2 class="mv-section-title">Parutions et collaborations</h2>
     </div>
     <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4" slot="content">
-      {publications.map((item, index) => (
+      {publications.map((item) => (
         <div class="mv-card p-5 sm:p-6 flex flex-col gap-4">
           {(item.coverImageUrl || item.logoUrl) && (
             <div class="flex items-center gap-4">
@@ -337,7 +337,7 @@ const pageJsonLd = faqJsonLd ? [faqJsonLd] : undefined;
         <h2 class="mv-section-title">Questions fréquentes</h2>
       </div>
       <div class="mt-6 space-y-3" slot="content">
-        {faqs.map((item, index) => (
+        {faqs.map((item) => (
           <details class="mv-card p-4 sm:p-5">
             <summary class="cursor-pointer text-sm font-semibold text-mv-forest">{item.question}</summary>
             <p class="mt-3 text-sm text-mv-forest-70">{item.answer}</p>

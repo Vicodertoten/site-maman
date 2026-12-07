@@ -35,6 +35,12 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Astro check
+        run: npm run check
+
+      - name: Unit & API tests
+        run: npm test
+
       - name: Build Astro site
         run: npm run build
 

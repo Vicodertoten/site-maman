@@ -33,12 +33,12 @@ const {
 
 const resolvedImage = image.startsWith('http') ? image : new URL(image, `${siteUrl}/`).toString();
 
-const fallbackNavItems = [
-  { label: 'Gastronomade', href: '/' },
-  { label: 'Thermomix', href: '/thermomix' },
-  { label: 'Cours & Coaching', href: '/about' },
-  { label: 'Recettes', href: '/recettes' },
-  { label: 'Contact', href: '/contact' }
+const fallbackNavItems: Array<{ label: string; href: string; isVisible?: boolean }> = [
+  { label: 'Gastronomade', href: '/', isVisible: true },
+  { label: 'Thermomix', href: '/thermomix', isVisible: true },
+  { label: 'Cours & Coaching', href: '/about', isVisible: true },
+  { label: 'Recettes', href: '/recettes', isVisible: true },
+  { label: 'Contact', href: '/contact', isVisible: true }
 ];
 
 const navigationItems = (siteSettings?.navigation && siteSettings.navigation.length > 0
@@ -349,7 +349,8 @@ const extraJsonLd = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 
         // Close menu when clicking outside
         document.addEventListener('click', (e) => {
-          if (!mobileMenuButton.contains(e.target) && !mobileMenu.contains(e.target)) {
+          const target = e.target;
+          if (target instanceof Node && !mobileMenuButton.contains(target) && !mobileMenu.contains(target)) {
             closeMobileMenu();
           }
         });

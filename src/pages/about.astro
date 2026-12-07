@@ -28,7 +28,7 @@ const [aboutData, authorData] = await Promise.all([
 ]);
 
 const showHero = aboutData?.showHero !== false;
-const showVision = aboutData?.showVision !== false;
+const _showVision = aboutData?.showVision !== false;
 const showAboutSection = aboutData?.showAboutSection !== false;
 const showServices = aboutData?.showServices !== false;
 
@@ -58,7 +58,7 @@ const fallbackProofs = [
 ];
 const fallbackHeroSubtitle = "Une cuisine saine, vivante et joyeuse, pour apprendre à cuisiner simplement et mieux manger au quotidien.";
 
-const visionCards = (aboutData?.visionCards && aboutData.visionCards.length > 0)
+const _visionCards = (aboutData?.visionCards && aboutData.visionCards.length > 0)
   ? aboutData.visionCards
   : [
       {
@@ -81,8 +81,8 @@ const visionCards = (aboutData?.visionCards && aboutData.visionCards.length > 0)
       }
     ];
 
-const benefitsTitle = aboutData?.visionTitle || 'Résultats concrets, durables';
-const benefitsText = aboutData?.visionText
+const _benefitsTitle = aboutData?.visionTitle || 'Résultats concrets, durables';
+const _benefitsText = aboutData?.visionText
   || 'Plus d’énergie, plus de clarté et une cuisine qui fait du bien sans frustration.';
 
 const servicesTitle = aboutData?.servicesTitle || 'Offres & formats';
@@ -258,7 +258,7 @@ const aboutEmptyPhotoStyle = authorPhotoUrl ? 'display: none;' : 'display: flex;
         </div>
       </div>
       <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4" slot="content">
-        {proofItems.slice(0, 3).map((proof, index) => (
+        {proofItems.slice(0, 3).map((proof) => (
           <div class="mv-card p-4 sm:p-5">
             <p class="text-xs uppercase tracking-[0.18em] text-mv-forest-60">{proof.label || 'Preuve'}</p>
             <p class="mt-2 text-sm font-semibold text-mv-forest">{proof.value}</p>
@@ -285,14 +285,13 @@ const aboutEmptyPhotoStyle = authorPhotoUrl ? 'display: none;' : 'display: flex;
 
       <div class="flex justify-center" slot="content">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 w-full lg:w-auto" style="max-width: 900px;">
-          {aboutData?.services ? aboutData.services.map((service, index) => (
+          {aboutData?.services ? aboutData.services.map((service) => (
           <PricingCard
             title={service.title}
             subtitle={service.description}
             price={service.price}
             period=""
             features={service.features}
-            priority={String(index + 1)}
             ctaText={servicesCtaText}
             ctaLink={servicesCtaLink}
           />
@@ -310,7 +309,6 @@ const aboutEmptyPhotoStyle = authorPhotoUrl ? 'display: none;' : 'display: flex;
                 "Préparation d'un pique-nique sain",
                 "Moment de partage et de convivialité"
               ]}
-              priority="1"
               ctaText={servicesCtaText}
               ctaLink={servicesCtaLink}
             />
@@ -327,7 +325,6 @@ const aboutEmptyPhotoStyle = authorPhotoUrl ? 'display: none;' : 'display: flex;
                 "Support pédagogique",
                 "Durée: 1h30"
               ]}
-              priority="2"
               ctaText={servicesCtaText}
               ctaLink={servicesCtaLink}
             />
@@ -344,7 +341,6 @@ const aboutEmptyPhotoStyle = authorPhotoUrl ? 'display: none;' : 'display: flex;
                 "Dégustation des préparations",
                 "Groupe de 4 à 8 personnes"
               ]}
-              priority="3"
               ctaText={servicesCtaText}
               ctaLink={servicesCtaLink}
             />
@@ -363,7 +359,7 @@ const aboutEmptyPhotoStyle = authorPhotoUrl ? 'display: none;' : 'display: flex;
       </div>
       <div class="mt-6 overflow-x-auto scrollbar-hide" slot="content">
         <div class="flex gap-6 sm:gap-8 pb-4" style="width: fit-content; min-width: 100%;">
-          {testimonials.map((item, index) => (
+          {testimonials.map((item) => (
             <div class="mv-card p-6 sm:p-7 flex flex-col flex-shrink-0" style="width: 320px; min-width: 320px;">
               <div class="flex-1">
                 <p class="text-base text-mv-forest-80 leading-relaxed italic">"{item.quote}"</p>
@@ -388,7 +384,7 @@ const aboutEmptyPhotoStyle = authorPhotoUrl ? 'display: none;' : 'display: flex;
         <h2 class="mv-section-title">Réponses rapides avant de vous lancer</h2>
       </div>
       <div class="mt-6 space-y-3" slot="content">
-        {faqs.map((item, index) => (
+        {faqs.map((item) => (
           <details class="mv-card p-4 sm:p-5">
             <summary class="cursor-pointer text-sm font-semibold text-mv-forest">{item.question}</summary>
             <p class="mt-3 text-sm text-mv-forest-70">{item.answer}</p>

@@ -290,10 +290,16 @@ const getDifficultyIcon = (difficulty: string) => {
 </style>
 
 <script>
+  type EnhancedCardElement = HTMLElement & { enhancedRecipeCard?: EnhancedRecipeCard };
+
   class EnhancedRecipeCard {
-    constructor(cardElement) {
+    card: EnhancedCardElement;
+    recipeId: string | undefined;
+
+    constructor(cardElement: EnhancedCardElement) {
       this.card = cardElement;
-      this.recipeId = this.card.dataset.recipeId || this.card.querySelector('[data-recipe-id]')?.dataset.recipeId;
+      const nested = this.card.querySelector<HTMLElement>('[data-recipe-id]');
+      this.recipeId = this.card.dataset.recipeId || nested?.dataset.recipeId;
       this.card.enhancedRecipeCard = this;
       this.init();
     }
@@ -303,7 +309,6 @@ const getDifficultyIcon = (difficulty: string) => {
     }
 
     bindEvents() {
-      // Bouton favoris
       const favoriteBtn = this.card.querySelector('.favorite-btn');
       if (favoriteBtn) {
         favoriteBtn.addEventListener('click', (e) => {
@@ -312,7 +317,6 @@ const getDifficultyIcon = (difficulty: string) => {
         });
       }
 
-      // Bouton liste de courses
       const shoppingBtn = this.card.querySelector('.shopping-btn');
       if (shoppingBtn) {
         shoppingBtn.addEventListener('click', (e) => {
@@ -322,14 +326,14 @@ const getDifficultyIcon = (difficulty: string) => {
         });
       }
 
-      // Gestion du chargement d'image
       const img = this.card.querySelector('img');
       if (img) {
-        const overlay = this.card.querySelector('.image-loading-overlay');
+        const overlay = this.card.querySelector<HTMLElement>('.image-loading-overlay');
         img.addEventListener('load', () => {
-          overlay.style.opacity = '0';
+          if (overlay) overlay.style.opacity = '0';
         });
         img.addEventListener('error', () => {
+          if (!overlay) return;
           overlay.innerHTML = `
             <svg class="w-8 h-8 text-mv-forest-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
@@ -341,32 +345,28 @@ const getDifficultyIcon = (difficulty: string) => {
     }
 
     addToShoppingList() {
-      // Déclencher l'événement pour ouvrir le panneau de liste de courses
       window.dispatchEvent(new CustomEvent('addToShoppingList', {
         detail: { recipeId: this.recipeId, recipeTitle: this.card.dataset.recipeTitle }
       }));
 
-      // Animation de feedback
-      const btn = this.card.querySelector('.shopping-btn');
+      const btn = this.card.querySelector<HTMLElement>('.shopping-btn');
+      if (!btn) return;
       btn.style.transform = 'scale(1.2)';
       setTimeout(() => {
         btn.style.transform = '';
       }, 150);
     }
-
   }
 
-  // Initialiser toutes les cartes de recettes
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.enhanced-recipe-card').forEach(card => {
+    document.querySelectorAll<EnhancedCardElement>('.enhanced-recipe-card').forEach((card) => {
       new EnhancedRecipeCard(card);
     });
   });
 
-  // Réinitialiser les cartes après un filtrage
   window.addEventListener('recipesFiltered', () => {
     setTimeout(() => {
-      document.querySelectorAll('.enhanced-recipe-card').forEach(card => {
+      document.querySelectorAll<EnhancedCardElement>('.enhanced-recipe-card').forEach((card) => {
         if (!card.enhancedRecipeCard) {
           card.enhancedRecipeCard = new EnhancedRecipeCard(card);
         }

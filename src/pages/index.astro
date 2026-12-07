@@ -115,7 +115,7 @@ const homeHeroPrimaryCtaLabel = homeHero?.primaryCtaLabel || 'Réserver une date
 const homeHeroPrimaryCtaUrl = homeHero?.primaryCtaUrl || '/contact'
 const homeHeroSecondaryCtaLabel = homeHero?.secondaryCtaLabel || 'Découvrir les offres'
 const homeHeroSecondaryCtaUrl = homeHero?.secondaryCtaUrl || '#location-section'
-const pageDescription = (homeData?.heroDescription || fallbackHeroDescription).trim();
+const _pageDescription = (homeData?.heroDescription || fallbackHeroDescription).trim();
 const pageImage = heroBackgroundUrl
   ? `${heroBackgroundUrl}?w=1200&h=630&fit=crop&auto=format`
   : undefined;
@@ -274,7 +274,7 @@ const buildLocationFeatures = (location?: LocationData) => {
                 ctaLink="/restaurant-wavre#restaurant-section"
                 imageUrl={restaurantData?.imageUrl ? `${restaurantData.imageUrl}?w=600&h=400&fit=crop&auto=format` : undefined}
                 imageAlt={restaurantData?.imageAlt || restaurantData?.title || "Restaurant éphémère"}
-                highlight="true"
+                highlight={true}
               />
             </div>
           )}

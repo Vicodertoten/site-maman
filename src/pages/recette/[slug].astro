@@ -111,7 +111,7 @@ function portableTextToPlainText(blocks?: any[]): string[] {
       if (!block) return '';
       if (typeof block === 'string') return block;
       if (Array.isArray(block.children)) {
-        return block.children.map((child) => child?.text || '').join(' ');
+        return block.children.map((child: { text?: string }) => child?.text || '').join(' ');
       }
       if (typeof block.text === 'string') return block.text;
       return '';
@@ -186,8 +186,8 @@ const breadcrumbs = [
   { label: recipe?.title || 'Recette', current: true }
 ];
 
-const instructionSteps = portableTextToPlainText(recipe?.instructions);
-const recipeIngredients = (recipe?.ingredients || [])
+const _instructionSteps = portableTextToPlainText(recipe?.instructions);
+const _recipeIngredients = (recipe?.ingredients || [])
   .map((ingredient) => [ingredient?.quantity, ingredient?.unit, ingredient?.name].filter(Boolean).join(' '))
   .map((text) => normalizeText(text))
   .filter(Boolean);
@@ -253,7 +253,7 @@ if (recipe?.difficulty) keywordSet.add(recipe.difficulty);
 (recipe?.diet || []).forEach((diet) => keywordSet.add(diet));
 (recipe?.season || []).forEach((season) => keywordSet.add(season));
 
-const keywords = keywordSet.size > 0 ? Array.from(keywordSet).join(', ') : undefined;
+const _keywords = keywordSet.size > 0 ? Array.from(keywordSet).join(', ') : undefined;
 const nutrition = recipe?.nutrition || {};
 const hasNutrition = Object.values(nutrition).some((value) => typeof value === 'number');
 const hasPracticalInfo = Boolean(
@@ -261,7 +261,7 @@ const hasPracticalInfo = Boolean(
   || (recipe?.allergens && recipe.allergens.length > 0)
   || (recipe?.storage && recipe.storage.trim().length > 0)
 );
-const nutritionJsonLd = hasNutrition
+const _nutritionJsonLd = hasNutrition
   ? {
       "@type": "NutritionInformation",
       "calories": typeof nutrition.calories === 'number' ? `${nutrition.calories} kcal` : undefined,
@@ -289,14 +289,14 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
 ---
 
 <MainLayout
-  title={recipe.title}
+  title={recipe?.title || 'Recette introuvable'}
   description={pageDescription}
   image={pageImage}
   jsonLd={jsonLd}
-  articleDate={recipe.publishedAt}
-  seo={{ type: 'Recipe', data: recipe }}
+  articleDate={recipe?.publishedAt}
+  seo={recipe ? { type: 'Recipe', data: recipe } : undefined}
 >
-  {isNotFound ? (
+  {isNotFound || !recipe ? (
     <Section class="bg-white" containerClass="max-w-xl text-center">
       <h1 class="text-3xl font-serif font-bold text-mv-forest mb-4" slot="content">Recette introuvable</h1>
       <p class="text-mv-forest-70" slot="content">
@@ -471,12 +471,12 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
 
         {(recipe.diet?.length || recipe.season?.length) && (
           <div class="mt-6 flex flex-wrap gap-2">
-            {recipe.diet?.map((diet, index) => (
+            {recipe.diet?.map((diet) => (
               <span class="mv-chip mv-chip--accent">
                 {dietLabels[diet] || diet}
               </span>
             ))}
-            {recipe.season?.map((season, index) => (
+            {recipe.season?.map((season) => (
               <span class="mv-chip mv-chip--muted">
                 {seasonLabels[season] || season}
               </span>
@@ -500,7 +500,7 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
       <section class="mb-10">
         <h2 class="text-xl sm:text-2xl font-serif font-bold text-mv-forest mb-4">Petites affiches</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {recipe.highlights.map((highlight, index) => (
+          {recipe.highlights.map((highlight) => (
             <div class="mv-card p-4 shadow-sm">
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-lg">{highlight.icon || '✨'}</span>
@@ -599,13 +599,13 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
           )}
         </div>
 
-        {(recipe.tips?.length || recipe.variations?.length) && (
+        {((recipe.tips?.length ?? 0) > 0 || (recipe.variations?.length ?? 0) > 0) && (
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {recipe.tips?.length > 0 && (
+            {(recipe.tips?.length ?? 0) > 0 && (
               <div class="bg-mv-cream rounded-xl p-4">
                 <h3 class="text-base font-semibold text-mv-forest mb-3">Astuces</h3>
                 <ul class="space-y-2 text-sm text-mv-forest-70">
-                  {recipe.tips.map((tip, index) => (
+                  {(recipe.tips || []).map((tip) => (
                     <li class="flex items-start gap-2">
                       <span class="text-mv-leaf">•</span>
                       <span>{tip}</span>
@@ -615,11 +615,11 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
               </div>
             )}
 
-            {recipe.variations?.length > 0 && (
+            {(recipe.variations?.length ?? 0) > 0 && (
               <div class="bg-mv-cream rounded-xl p-4">
                 <h3 class="text-base font-semibold text-mv-forest mb-3">Variantes</h3>
                 <ul class="space-y-2 text-sm text-mv-forest-70">
-                  {recipe.variations.map((variation, index) => (
+                  {(recipe.variations || []).map((variation) => (
                     <li class="flex items-start gap-2">
                       <span class="text-mv-leaf">•</span>
                       <span>{variation}</span>
@@ -638,21 +638,21 @@ const jsonLd = [breadcrumbJsonLd].filter(Boolean);
         {hasPracticalInfo && (
           <div class="mv-card p-5">
             <h3 class="text-lg font-semibold text-mv-forest mb-3">Infos pratiques</h3>
-            {recipe.equipment?.length > 0 && (
+            {(recipe.equipment?.length ?? 0) > 0 && (
               <div class="mb-4">
                 <p class="text-xs uppercase tracking-wide text-mv-forest-50 mb-2">Matériel</p>
                 <div class="flex flex-wrap gap-2">
-                  {recipe.equipment.map((item, index) => (
+                  {(recipe.equipment || []).map((item) => (
                     <span class="px-3 py-1 text-xs bg-mv-cream text-mv-forest rounded-full">{item}</span>
                   ))}
                 </div>
               </div>
             )}
-            {recipe.allergens?.length > 0 && (
+            {(recipe.allergens?.length ?? 0) > 0 && (
               <div class="mb-4">
                 <p class="text-xs uppercase tracking-wide text-mv-forest-50 mb-2">Allergènes</p>
                 <div class="flex flex-wrap gap-2">
-                  {recipe.allergens.map((item, index) => (
+                  {(recipe.allergens || []).map((item) => (
                     <span class="px-3 py-1 text-xs bg-mv-coral-20 text-mv-coral rounded-full">{item}</span>
                   ))}
                 </div>

@@ -95,7 +95,7 @@ const filteredHighlights = (restaurantData?.highlights || []).filter((item) => {
           </p>
           {filteredHighlights.length > 0 && (
             <ul class="mb-5 flex flex-wrap gap-2 text-xs sm:text-sm text-mv-forest-80">
-              {filteredHighlights.map((item, index) => (
+              {filteredHighlights.map((item) => (
                 <li
                   class="rounded-full border border-mv-leaf-20 bg-mv-cream-80 px-3 py-1 font-medium"
                 >
@@ -118,7 +118,7 @@ const filteredHighlights = (restaurantData?.highlights || []).filter((item) => {
             {restaurantData?.reservationTitle || 'Prochaines soirées'}
           </div>
           <div class="grid grid-cols-2 gap-3">
-            {restaurantSlots.map((slot, index) => (
+            {restaurantSlots.map((slot) => (
               <article
                 class="rounded-2xl border border-mv-leaf-20 bg-mv-cream-80 p-3 text-center"
               >

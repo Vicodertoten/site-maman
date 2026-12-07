@@ -1,5 +1,6 @@
 // src/lib/sanity.ts
 import { createClient } from '@sanity/client'
+import type { PortableTextBlock } from './portableText'
 
 function getSanityEnv(name: string): string {
   const metaEnv = (import.meta as { env?: Record<string, string | undefined> }).env
@@ -61,7 +62,7 @@ export interface RestaurantData {
   title: string
   subtitle: string
   hero?: CommonHeroData
-  image?: any
+  image?: unknown
   imageUrl?: string
   imageAlt?: string
   menuTitle: string
@@ -106,7 +107,7 @@ export interface ThermomixData {
   promoKicker?: string
   promoTitle?: string
   videoUrl: string
-  featuredImage: any
+  featuredImage: unknown
   featuredImageUrl?: string
   benefitsTitle?: string
   benefits?: Array<{
@@ -153,7 +154,7 @@ export interface LocationData {
   ctaLabel?: string
   ctaLink?: string
   maxCapacity: number
-  image: any
+  image: unknown
   imageUrl?: string
   companyReasonsTitle?: string
   companyReasons?: Array<{
@@ -193,7 +194,7 @@ export interface RecipeData {
   category: string
   subtitle?: string
   description?: string
-  featuredImage: any
+  featuredImage: unknown
   featuredImageUrl?: string
   featuredImageAlt?: string
   gallery?: Array<{ url?: string; alt?: string }>
@@ -210,7 +211,7 @@ export interface RecipeData {
     unit: string
     notes?: string
   }>
-  instructions?: any[]
+  instructions?: PortableTextBlock[]
   highlights?: Array<{
     title?: string
     text?: string
@@ -260,7 +261,7 @@ export interface AboutData {
   aboutLead?: string
   bio: string
   aboutParagraphs?: string[]
-  photo: any
+  photo: unknown
   achievements: string[]
   aboutCtaLabel?: string
   aboutCtaLink?: string
@@ -303,12 +304,18 @@ export interface AuthorData {
   tagline?: string
   shortBio?: string
   longBio?: string
-  photo?: any
+  photo?: unknown
   photoUrl?: string
   journeyIntro?: string
   journeyItems?: string[]
   visionTitle?: string
   visionParagraphs?: string[]
+  visionCards?: Array<{
+    label?: string
+    title?: string
+    text?: string
+    isVisible?: boolean
+  }>
   signatureTitle?: string
   signatureParagraphs?: string[]
   publications?: Array<{

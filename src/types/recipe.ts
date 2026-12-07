@@ -4,8 +4,8 @@ export interface Recipe {
   title: string;
   category: 'entree' | 'plat' | 'dessert' | 'boisson' | 'accompagnement';
   ingredients: Ingredient[];
-  instructions: any; // Peut être du texte ou du blockContent
-  isPremium: boolean; // Contenu payant pour l'ebook
+  instructions: unknown; // Peut être du texte ou du blockContent
+  isPremium?: boolean;
   prepTime?: number; // en minutes
   cookTime?: number; // en minutes
   restTime?: number; // en minutes
@@ -19,7 +19,7 @@ export interface Recipe {
   allergens?: string[];
   storage?: string;
   imageUrl?: string;
-  gallery?: any[];
+  gallery?: Array<{ url?: string; alt?: string }>;
   subtitle?: string;
   description?: string;
   nutritionalInfo?: NutritionalInfo;
@@ -71,8 +71,8 @@ export interface SanityRecipe {
   title: string;
   category: Recipe['category'];
   ingredients: Ingredient[];
-  instructions: any; // blockContent de Sanity
-  isPremium: boolean;
+  instructions: unknown; // blockContent de Sanity
+  isPremium?: boolean;
   prepTime?: number;
   cookTime?: number;
   restTime?: number;

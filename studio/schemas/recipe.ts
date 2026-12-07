@@ -79,8 +79,9 @@ export const recipe = {
         slugify: (input: string) => toAsciiSlug(input)
       },
       validation: (Rule: Rule) =>
-        Rule.required().custom((value: any) => {
-          const current = value?.current?.trim()
+        Rule.required().custom((value: unknown) => {
+          const slugVal = value as { current?: string } | undefined
+          const current = slugVal?.current?.trim()
           if (!current) return 'Le slug est obligatoire.'
           if (current.length > RECIPE_SLUG_MAX_LENGTH) {
             return `Le slug doit faire ${RECIPE_SLUG_MAX_LENGTH} caractères maximum.`
@@ -143,9 +144,10 @@ export const recipe = {
       ],
       description: 'Photo de la recette terminée',
       validation: (Rule: Rule) =>
-        Rule.required().custom((value: any) => {
-          if (!value?.asset) return "L'image principale est obligatoire."
-          if (!value?.alt || value.alt.trim().length < 5) {
+        Rule.required().custom((value: unknown) => {
+          const imgVal = value as { asset?: unknown; alt?: string } | undefined
+          if (!imgVal?.asset) return "L'image principale est obligatoire."
+          if (!imgVal?.alt || imgVal.alt.trim().length < 5) {
             return 'Ajoutez un texte alternatif descriptif (min. 5 caractères).'
           }
           return true
@@ -428,8 +430,15 @@ export const recipe = {
       prepTime: 'prepTime',
       cookTime: 'cookTime'
     },
-    prepare(selection: any) {
-      const { title, category, media, difficulty, prepTime, cookTime } = selection
+    prepare(selection: Record<string, unknown>) {
+      const { title, category, media, difficulty, prepTime, cookTime } = selection as {
+        title?: string
+        category?: string
+        media?: unknown
+        difficulty?: string
+        prepTime?: number
+        cookTime?: number
+      }
       const totalTime = (prepTime || 0) + (cookTime || 0)
       return {
         title,
