@@ -1,204 +1,62 @@
-# Gastronomade - Manger Vrai
+# Gastronomade — Manger Vrai (`murielcruysmans.com`)
 
-Site web pour Muriel Cruysmans - Gastronomade / Manger Vrai à Wavre
+Site web officiel de **Muriel Cruysmans** (*Gastronomade — Manger Vrai*, Wavre, Belgique) : ateliers cuisine santé, privatisation d'entreprise, événements privés, restaurant éphémère, Thermomix et catalogue complet de recettes gratuites.
 
-## 🚀 Démarrage rapide
+## Démarrage rapide
 
 ```bash
 # Installation
 npm install
 
-# Développement
+# Développement local
 npm run dev
 
-# Build pour production
+# Vérifications qualité
+npm run lint
+npm run typecheck
+npm test
+
+# Build de production
 npm run build
 
-# QA SEO sitemap (pré-déploiement)
+# Sanity Studio (port 3333)
+npm run studio
+npm run studio:build
+
+# QA SEO & Performance
 npm run seo:qa:sitemap
-
-# QA qualité données recettes (description / alt / slug)
 npm run seo:qa:recipes-data
-
-# Aperçu production
-npm run preview
-
-# Interface Sanity (administration)
-npm run studio
+npm run perf:cwv:baseline
 ```
 
-## 🏗️ Architecture
+## Architecture
 
-### Technologies
+- **Framework** : Astro (SSR hybride via `@astrojs/netlify`) + Tailwind CSS 3 + Sharp.
+- **Hébergement & Functions** : Netlify (`https://murielcruysmans.com`), déploiement automatique sur `main`.
+- **CMS éditorial** : Sanity Studio (`studio/`, projet `gjz41m8i`, dataset `production`).
+- **Base de données (RGPD / RLS)** : Supabase (`gastronomade-prod`, région UE Paris `eu-west-3`) pour les abonnés newsletter (`newsletter_subscribers`), les métriques anonymisées Core Web Vitals (`web_vitals_events`) et le rate-limiting distribué (`rate_limits`).
+- **Emails transactionnels** : Resend (`bonjour@murielcruysmans.com`) pour le formulaire de contact (`/api/contact/submit`).
 
-- **Framework**: Astro 5.x
-- **Styling**: Tailwind CSS 3.x (project uses Tailwind v3.4.x)
-- **CMS**: Sanity
-- **Déploiement**: Netlify
+## Structure principale
 
-### Structure du projet
-
-```
+```text
 src/
-├── components/     # Composants réutilisables (.astro)
-├── layouts/        # Layouts principaux
-├── lib/           # Utilitaires et configurations
-├── pages/         # Pages routées
-└── styles/        # Styles globaux
-
-studio/            # Interface d'administration Sanity
-public/            # Assets statiques
+├── components/     # Composants réutilisables (.astro) et SEO (BaseHead, JsonLd)
+├── layouts/        # Layout principal (MainLayout.astro)
+├── lib/            # Client Sanity, PortableText, utilitaires serveur (Supabase, Resend, rateLimit)
+├── pages/          # Pages statiques, routes SSR (/recette/[slug], /sitemap.xml) et APIs
+├── scripts/        # Scripts client modulaires (filtres recettes, cartes, RUM CWV)
+└── styles/         # Design system Tailwind / tokens MV
+netlify/functions/  # Fonction newsletter (Supabase RLS)
+studio/             # Interface d'administration Sanity
+supabase/           # Schéma SQL et migrations
+tests/              # Suite de tests automatisés (Vitest)
 ```
 
-## 🎨 Design System
+## Variables d'environnement
 
-### Palette de couleurs (MV - Manger Vrai)
-
-```css
---mv-cream: #fbf8f1; /* Fond doux et organique */
---mv-forest: #2a3d34; /* Texte principal, autorité */
---mv-leaf: #4a7c59; /* Actions positives, santé */
---mv-coral: #e85d3a; /* Alertes, prix */
---mv-plum: #5a2a3d; /* Sections intimes */
-```
-
-### Typographie
-
-- **Titres**: Lora (serif) - 600 weight
-- **Corps**: Inter (sans-serif) - 400/500/600 weights
-
-### Composants
-
-- `.mv-card`: Cartes avec ombre et bordure
-- `.mv-pill`: Boutons arrondis
-- `.mv-btn-primary/.mv-btn-secondary`: Styles de boutons
-
-## 📄 Pages principales
-
-### 🏠 Accueil (`index.astro`)
-
-- Hero section avec présentation
-- Section Gastronomade (location "La Zboum")
-- Section Restaurant (dîners thématiques)
-
-### 🤖 Thermomix (`thermomix.astro`)
-
-- Présentation avec vidéos intégrées
-- Démonstrations et recettes
-
-### 📚 Cours & Coaching (`about.astro`)
-
-- Biographie Muriel Cruysmans
-- Services: cours de cuisine, coaching, ateliers
-
-### 🍽️ Recettes (`recettes.astro`)
-
-- Catalogue de recettes saines
-- Filtrage par catégories et difficulté
-
-### 📞 Contact (`contact.astro`)
-
-- Formulaire de contact
-- Informations et carte de localisation
-
-## 🔧 Développement
-
-Voir le guide complet dans [`DEVELOPMENT.md`](./DEVELOPMENT.md) pour:
-
-- Conventions de code
-- Bonnes pratiques
-- Déploiement
-- Debugging
-
-## 📊 Newsletter
-
-Les inscriptions utilisent **Netlify Forms** :
-
-- **Dashboard Netlify** : Gestion et export CSV automatique
-- **Modal de confirmation** : Popup élégant sur la même page
-- **Protection anti-spam** : Incluse par défaut
-
-### Gestion des abonnés (Sanity Studio)
-
-```bash
-# Accéder au studio d'administration
-npm run studio
-
-# Dans le menu latéral : Newsletter > Gestion des abonnés
-# Voir la liste, exporter en CSV, statistiques
-```
-
-## 📊 CMS Sanity
-
-### Configuration
-
-- **Project ID**: Configuré via variables d'environnement
-- **Dataset**: `production`
-- **API Version**: `2024-01-01`
-
-### Schemas disponibles
-
-- `recipe` - Recettes avec ingrédients et instructions
-- `home` - Contenu de la page d'accueil
-- `about` - Informations biographiques et services
-- `contact` - Coordonnées et informations
-- `thermomix` - Contenu Thermomix
-- `location` - Lieux de prestation
-- `restaurant` - Informations restaurant
-
-## 🚀 Déploiement
-
-Le site se déploie automatiquement sur Netlify lors des pushes sur la branche `main`.
-
-### Variables d'environnement requises
-
-```env
-SANITY_PROJECT_ID=votre_project_id
-SANITY_DATASET=production
-SANITY_API_VERSION=2024-01-01
-```
-
----
-
-**Site**: [gastronomade.be](https://gastronomade.be)
-**Contact**: muriel.cruysmans@gmail.com
-
-### Cours & Coaching (about.astro)
-
-- Bio de Muriel Cruysmans
-- Services: Balade (125€), Conférence (250€), Ateliers (65€)
-
-### Recettes (recettes.astro)
-
-- Interface Recipe TypeScript préparée
-- Grille de recettes (CMS-ready)
-
-### Contact (contact.astro)
-
-- Coordonnées complètes
-- Formulaire prêt pour intégration
-
-## Démarrage
-
-```bash
-npm install
-npm run dev
-```
-
-## Build
-
-```bash
-npm run build
-```
-
-## Déploiement
-
-Prêt pour déploiement statique (Vercel, Netlify, etc.)
-
-## Prochaines étapes
-
-1. Connexion à Sanity CMS
-2. Intégration des images
-3. Formulaire de contact fonctionnel
-4. Newsletter
-5. Blog/Recettes dynamiques
+Voir [.env.example](./.env.example) pour la liste complète :
+- **Sanity** : `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_VERSION`, `SANITY_READ_TOKEN` (optionnel) / `SANITY_AUTH_TOKEN`.
+- **Supabase** : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+- **Resend** : `RESEND_API_KEY`, `CONTACT_EMAIL_FROM`, `CONTACT_EMAIL_TO`, `CONTACT_EMAIL_REPLY_TO`.
+- **Site** : `PUBLIC_SITE_URL` (`https://murielcruysmans.com`).

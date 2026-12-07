@@ -58,16 +58,13 @@ const normalizedNavigationItems = hasGastronomadeNavItem
 
 const showNavigation = siteSettings?.showNavigation !== false;
 const showFooter = siteSettings?.showFooter !== false;
-const showNewsletter = true;
+const showNewsletter = siteSettings?.showNewsletter !== false;
 
 const footerTitle = siteSettings?.footer?.brandTitle || 'Gastronomade';
 const footerSubtitle = siteSettings?.footer?.brandSubtitle || 'Manger Vrai avec Muriel Cruysmans · Wavre';
 
 const phone = siteSettings?.footer?.contact?.phone || contactData?.contactInfo?.phone || '+32 478 44 40 65';
 const email = siteSettings?.footer?.contact?.email || contactData?.contactInfo?.email || 'muriel.cruysmans@gmail.com';
-
-const privacyPolicyUrl = '/Privacy Policy - Muriel Cruysmans.docx';
-const privacyPolicyHref = encodeURI(privacyPolicyUrl);
 
 const socialLinks = (siteSettings?.footer?.socialLinks && siteSettings.footer.socialLinks.length > 0
   ? siteSettings.footer.socialLinks
@@ -242,19 +239,24 @@ const extraJsonLd = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 
         <!-- Politique & confidentialité -->
         <div class="flex flex-col gap-1 text-sm text-mv-forest-80">
-          <span class="text-xs uppercase tracking-wide text-mv-forest-60">Politique & confidentialité</span>
+          <span class="text-xs uppercase tracking-wide text-mv-forest-60">Informations & légal</span>
           <a
-            href="/auteur"
+            href="/auteur/"
             class="text-mv-forest-80 hover:text-mv-leaf transition-colors"
           >
             À propos de Muriel
           </a>
           <a
-            href={privacyPolicyHref}
-            download="Politique-et-confidentialite.docx"
+            href="/mentions-legales/"
             class="text-mv-forest-80 hover:text-mv-leaf transition-colors"
           >
-            Télécharger la version complète
+            Mentions légales
+          </a>
+          <a
+            href="/politique-de-confidentialite/"
+            class="text-mv-forest-80 hover:text-mv-leaf transition-colors"
+          >
+            Politique de confidentialité
           </a>
         </div>
 

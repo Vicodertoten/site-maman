@@ -6,8 +6,6 @@ import { recipe } from './recipe'
 import { about } from './about'
 import { contact } from './contact'
 import { home } from './home'
-import { newsletter } from './newsletter'
-import { pack } from './pack'
 import { siteSettings } from './siteSettings'
 import { newsletterSettings } from './newsletterSettings'
 import { recipesPage } from './recipesPage'
@@ -24,8 +22,6 @@ export const schemaTypes = [
   about,
   contact,
   home,
-  newsletter,
-  pack,
   siteSettings,
   newsletterSettings,
   recipesPage

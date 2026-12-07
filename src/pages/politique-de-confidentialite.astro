@@ -1,0 +1,87 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Section from '../components/Section.astro';
+import { getContactData } from '../lib/sanity';
+
+const contactData = await getContactData();
+const phone = contactData?.contactInfo?.phone || '+32 478 44 40 65';
+const email = contactData?.contactInfo?.email || 'muriel.cruysmans@gmail.com';
+const address = (contactData?.contactInfo?.address || '190 chemin de Vieusart, 1300 Wavre, Belgique')
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .join(', ');
+---
+
+<MainLayout
+  title="Politique de confidentialité | Gastronomade"
+  description="Politique de confidentialité et protection des données personnelles (RGPD) du site Gastronomade — Muriel Cruysmans à Wavre."
+>
+  <Section class="bg-white">
+    <div slot="content" class="max-w-3xl mx-auto space-y-8">
+      <header class="space-y-3">
+        <p class="mv-kicker">Protection des données (RGPD)</p>
+        <h1 class="mv-hero-title">Politique de confidentialité</h1>
+        <p class="text-sm text-mv-forest-60">Dernière mise à jour : 7 décembre 2026</p>
+      </header>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">1. Responsable du traitement</h2>
+        <p class="text-mv-forest-80">
+          Les données personnelles collectées sur <strong>murielcruysmans.com</strong> sont traitées par <strong>Muriel Cruysmans</strong> (<em>Gastronomade — Manger Vrai</em>), {address}.
+        </p>
+        <p class="text-mv-forest-80">
+          Contact pour toute question relative à vos données : <a href={`mailto:${email}`} class="text-mv-leaf underline">{email}</a> · <a href={`tel:${phone.replace(/\s+/g, '')}`} class="text-mv-leaf underline">{phone}</a>.
+        </p>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">2. Données collectées et finalités</h2>
+        <ul class="list-disc list-inside space-y-2 text-mv-forest-80">
+          <li><strong>Formulaire de contact :</strong> nom, adresse email, type de besoin, date souhaitée et message. Finalité : répondre à votre demande de renseignement ou de devis (base légale : mesures précontractuelles / intérêt légitime).</li>
+          <li><strong>Newsletter :</strong> adresse email et date d'inscription. Finalité : vous envoyer des recettes et actualités Gastronomade (base légale : votre consentement, révocable à tout moment).</li>
+          <li><strong>Mesures techniques de performance (Web Vitals) :</strong> temps de chargement anonymisés par chemin de page (sans adresse IP ni identifiant personnel) afin d'améliorer la rapidité du site.</li>
+          <li><strong>Préférences locales (favoris, liste de courses, fermeture modale) :</strong> enregistrées uniquement dans le stockage local (<code>localStorage</code>) de votre navigateur ; ces données ne sont jamais envoyées à nos serveurs.</li>
+        </ul>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">3. Sous-traitants et hébergement</h2>
+        <p class="text-mv-forest-80">
+          Vos données ne sont jamais vendues ni cédées à des tiers commerciaux. Elles sont uniquement traitées par nos prestataires techniques strictement nécessaires au fonctionnement du site :
+        </p>
+        <ul class="list-disc list-inside space-y-1 text-mv-forest-80">
+          <li><strong>Netlify</strong> : hébergement web et exécution des fonctions serveur.</li>
+          <li><strong>Supabase (région UE — Paris, eu-west-3)</strong> : stockage sécurisé (Row Level Security) des inscriptions newsletter et métriques anonymisées.</li>
+          <li><strong>Resend</strong> : acheminement des emails envoyés via le formulaire de contact.</li>
+          <li><strong>Sanity</strong> : gestion éditoriale des contenus publics du site (aucune donnée personnelle d'abonné n'y est stockée).</li>
+        </ul>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">4. Cookies & traceurs</h2>
+        <p class="text-mv-forest-80">
+          Ce site n'utilise <strong>aucun cookie publicitaire ni traceur marketing tiers</strong>. L'affichage de cartes interactives Google Maps sur la page Contact ou de vidéos YouTube intégrées peut toutefois déposer des cookies propres à Google/YouTube lors de votre consultation de ces contenus embarqués.
+        </p>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">5. Durée de conservation</h2>
+        <ul class="list-disc list-inside space-y-1 text-mv-forest-80">
+          <li><strong>Demandes de contact :</strong> conservées le temps nécessaire au suivi de votre échange et au maximum 3 ans après le dernier contact.</li>
+          <li><strong>Abonnements newsletter :</strong> conservés jusqu'à votre demande de désinscription.</li>
+        </ul>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">6. Vos droits (RGPD)</h2>
+        <p class="text-mv-forest-80">
+          Conformément au Règlement (UE) 2016/679 (RGPD), vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité de vos données, ainsi que du droit de retirer votre consentement à tout moment en écrivant à <a href={`mailto:${email}`} class="text-mv-leaf underline">{email}</a>.
+        </p>
+        <p class="text-mv-forest-80">
+          Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de l'<strong>Autorité de protection des données (APD — Belgique)</strong>, Rue de la Presse 35, 1000 Bruxelles (<a href="https://www.autoriteprotectiondonnees.be" target="_blank" rel="noopener noreferrer" class="text-mv-leaf underline">www.autoriteprotectiondonnees.be</a>).
+        </p>
+      </section>
+    </div>
+  </Section>
+</MainLayout>

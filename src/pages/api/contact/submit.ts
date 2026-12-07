@@ -1,11 +1,11 @@
 import { sendContactRequestEmail } from '../../../lib/server/email'
+import { getClientIp, isRateLimited } from '../../../lib/server/rateLimit'
 
 export const prerender = false
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
+const RATE_LIMIT_WINDOW_SECONDS = 10 * 60
 const RATE_LIMIT_MAX = 8
-const rateBucket = new Map<string, { count: number; resetAt: number }>()
 
 const allowedNeeds = new Set(['entreprise', 'prive', 'autre'])
 
@@ -14,24 +14,6 @@ function json(body: Record<string, unknown>, status = 200) {
     status,
     headers: { 'Content-Type': 'application/json' }
   })
-}
-
-function getClientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for') || ''
-  const ip = forwarded.split(',')[0]?.trim()
-  return ip || request.headers.get('x-real-ip') || 'unknown'
-}
-
-function isRateLimited(key: string): boolean {
-  const now = Date.now()
-  const existing = rateBucket.get(key)
-  if (!existing || existing.resetAt <= now) {
-    rateBucket.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS })
-    return false
-  }
-  existing.count += 1
-  rateBucket.set(key, existing)
-  return existing.count > RATE_LIMIT_MAX
 }
 
 function normalizeText(value?: string | null): string {
@@ -54,8 +36,8 @@ function labelNeed(value: string): string {
 }
 
 export async function POST({ request }: { request: Request }) {
-  const ipKey = getClientIp(request)
-  if (isRateLimited(ipKey)) {
+  const ipKey = `contact:${getClientIp(request)}`
+  if (await isRateLimited(ipKey, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS)) {
     return json({
       success: false,
       code: 'RATE_LIMITED',

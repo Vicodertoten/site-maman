@@ -16,7 +16,6 @@
     "studio",
     "tmp",
     ".reports",
-    ".netlify",
-    "src/lib/portableText.ts"
+    ".netlify"
   ]
 }

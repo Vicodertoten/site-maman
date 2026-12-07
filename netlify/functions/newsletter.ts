@@ -2,7 +2,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 let supabaseAdmin: SupabaseClient | null = null;
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_WINDOW_SECONDS = 10 * 60;
 const RATE_LIMIT_MAX = 5;
 const rateBucket = new Map<string, { count: number; resetAt: number }>();
 
@@ -14,16 +14,34 @@ function getClientIp(req: Request): string {
   return ip || req.headers.get('x-real-ip') || 'unknown';
 }
 
-function isRateLimited(key: string): boolean {
+function isRateLimitedInMemory(key: string): boolean {
   const now = Date.now();
   const existing = rateBucket.get(key);
   if (!existing || existing.resetAt <= now) {
-    rateBucket.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    rateBucket.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_SECONDS * 1000 });
     return false;
   }
   existing.count += 1;
   rateBucket.set(key, existing);
   return existing.count > RATE_LIMIT_MAX;
+}
+
+async function isRateLimited(supabase: SupabaseClient | null, key: string): Promise<boolean> {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.rpc('check_rate_limit', {
+        p_key: `newsletter:${key}`,
+        p_max: RATE_LIMIT_MAX,
+        p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+      });
+      if (!error && typeof data === 'boolean') {
+        return data;
+      }
+    } catch {
+      // Fallback mémoire ci-dessous
+    }
+  }
+  return isRateLimitedInMemory(key);
 }
 
 function getSupabaseClient(): SupabaseClient | null {
@@ -46,15 +64,15 @@ export default async (req: Request) => {
   }
 
   try {
+    const supabase = getSupabaseClient();
     const ipKey = getClientIp(req);
-    if (isRateLimited(ipKey)) {
+    if (await isRateLimited(supabase, ipKey)) {
       return new Response(JSON.stringify({ error: 'Trop de requêtes' }), {
         status: 429,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const supabase = getSupabaseClient();
     if (!supabase) {
       console.error('Supabase newsletter storage not configured');
       return new Response(

@@ -1,4 +1,24 @@
-const escapeHtml = (value = '') =>
+export interface PortableTextMarkDef {
+  _key?: string;
+  _type?: string;
+  href?: string;
+}
+
+export interface PortableTextSpan {
+  _type?: string;
+  text?: string;
+  marks?: string[];
+}
+
+export interface PortableTextBlock {
+  _type?: string;
+  style?: string;
+  listItem?: string;
+  children?: PortableTextSpan[];
+  markDefs?: PortableTextMarkDef[];
+}
+
+const escapeHtml = (value = ''): string =>
   value
     .toString()
     .replace(/&/g, '&amp;')
@@ -7,7 +27,7 @@ const escapeHtml = (value = '') =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 
-const sanitizeUrl = (href = '') => {
+const sanitizeUrl = (href = ''): string => {
   const url = href.toString().trim();
   if (!url) return '';
   if (
@@ -22,7 +42,11 @@ const sanitizeUrl = (href = '') => {
   return '';
 };
 
-const renderMarks = (text, marks = [], markDefs = []) => {
+const renderMarks = (
+  text: string,
+  marks: string[] = [],
+  markDefs: PortableTextMarkDef[] = []
+): string => {
   if (!marks.length) return text;
   let output = text;
   const defsByKey = new Map(
@@ -54,14 +78,17 @@ const renderMarks = (text, marks = [], markDefs = []) => {
       const isExternal = /^https?:\/\//i.test(safeUrl);
       const rel = isExternal ? ' rel="noopener noreferrer"' : '';
       const target = isExternal ? ' target="_blank"' : '';
-      output = `<a href="${safeUrl}" class="text-mv-leaf underline underline-offset-4 hover:text-mv-forest"${target}${rel}>${output}</a>`;
+      output = `<a href="${escapeHtml(safeUrl)}" class="text-mv-leaf underline underline-offset-4 hover:text-mv-forest"${target}${rel}>${output}</a>`;
     }
   });
 
   return output;
 };
 
-const renderBlockChildren = (children = [], markDefs = []) =>
+const renderBlockChildren = (
+  children: PortableTextSpan[] = [],
+  markDefs: PortableTextMarkDef[] = []
+): string =>
   children
     .map((child) => {
       if (child?._type !== 'span') return '';
@@ -70,7 +97,7 @@ const renderBlockChildren = (children = [], markDefs = []) =>
     })
     .join('');
 
-const renderBlock = (block) => {
+const renderBlock = (block: PortableTextBlock): string => {
   if (!block || block._type !== 'block') return '';
   const content = renderBlockChildren(block.children || [], block.markDefs || []);
   const style = block.style || 'normal';
@@ -90,23 +117,24 @@ const renderBlock = (block) => {
   }
 };
 
-export const renderPortableText = (blocks = []) => {
+const getListClass = (listTag: 'ol' | 'ul'): string =>
+  listTag === 'ol'
+    ? 'list-decimal list-inside space-y-2 text-sm sm:text-base text-mv-forest-80'
+    : 'list-disc list-inside space-y-2 text-sm sm:text-base text-mv-forest-80';
+
+export const renderPortableText = (blocks: PortableTextBlock[] = []): string => {
   if (!Array.isArray(blocks)) return '';
   let html = '';
-  let currentList = null;
+  let currentList: 'ol' | 'ul' | null = null;
 
   blocks.forEach((block) => {
     if (block?._type === 'block' && block.listItem) {
-      const listTag = block.listItem === 'number' ? 'ol' : 'ul';
+      const listTag: 'ol' | 'ul' = block.listItem === 'number' ? 'ol' : 'ul';
       if (!currentList) {
-        const listClass =
-          listTag === 'ol'
-            ? 'list-decimal list-inside space-y-2 text-sm sm:text-base text-mv-forest-80'
-            : 'list-disc list-inside space-y-2 text-sm sm:text-base text-mv-forest-80';
-        html += `<${listTag} class="${listClass}">`;
+        html += `<${listTag} class="${getListClass(listTag)}">`;
         currentList = listTag;
       } else if (currentList !== listTag) {
-        html += `</${currentList}><${listTag} class="list-disc list-inside space-y-2 text-sm sm:text-base text-mv-forest-80">`;
+        html += `</${currentList}><${listTag} class="${getListClass(listTag)}">`;
         currentList = listTag;
       }
 

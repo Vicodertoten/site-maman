@@ -1,0 +1,71 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Section from '../components/Section.astro';
+import { getContactData } from '../lib/sanity';
+
+const contactData = await getContactData();
+const phone = contactData?.contactInfo?.phone || '+32 478 44 40 65';
+const email = contactData?.contactInfo?.email || 'muriel.cruysmans@gmail.com';
+const address = (contactData?.contactInfo?.address || '190 chemin de Vieusart, 1300 Wavre, Belgique')
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .join(', ');
+---
+
+<MainLayout
+  title="Mentions légales | Gastronomade"
+  description="Mentions légales du site Gastronomade — Manger Vrai (Muriel Cruysmans, Wavre, Belgique)."
+>
+  <Section class="bg-white">
+    <div slot="content" class="max-w-3xl mx-auto space-y-8">
+      <header class="space-y-3">
+        <p class="mv-kicker">Informations légales</p>
+        <h1 class="mv-hero-title">Mentions légales</h1>
+        <p class="text-sm text-mv-forest-60">Dernière mise à jour : 7 décembre 2026</p>
+      </header>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">1. Éditrice du site</h2>
+        <p class="text-mv-forest-80">
+          Le présent site <strong>murielcruysmans.com</strong> (<em>Gastronomade — Manger Vrai</em>) est édité par :
+        </p>
+        <ul class="list-disc list-inside space-y-1 text-mv-forest-80">
+          <li><strong>Responsable de publication :</strong> Muriel Cruysmans</li>
+          <li><strong>Adresse :</strong> {address}</li>
+          <li><strong>Téléphone :</strong> <a href={`tel:${phone.replace(/\s+/g, '')}`} class="text-mv-leaf underline">{phone}</a></li>
+          <li><strong>Email :</strong> <a href={`mailto:${email}`} class="text-mv-leaf underline">{email}</a></li>
+          <li><strong>Numéro d'entreprise (BCE / TVA) :</strong> communiqué sur simple demande ou sur devis/facture</li>
+        </ul>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">2. Hébergement</h2>
+        <p class="text-mv-forest-80">
+          Le site est hébergé par <strong>Netlify, Inc.</strong>, 512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis (<a href="https://www.netlify.com" target="_blank" rel="noopener noreferrer" class="text-mv-leaf underline">www.netlify.com</a>).
+        </p>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">3. Propriété intellectuelle</h2>
+        <p class="text-mv-forest-80">
+          L'ensemble des contenus présents sur ce site (textes, recettes, photographies, illustrations, logo, identité visuelle et structure) est la propriété exclusive de Muriel Cruysmans / Gastronomade, sauf mention contraire. Toute reproduction, représentation ou diffusion sans autorisation écrite préalable est interdite.
+        </p>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">4. Responsabilité & liens externes</h2>
+        <p class="text-mv-forest-80">
+          Les recettes, informations nutritionnelles et conseils publiés sur ce site sont fournis à titre informatif et ne remplacent pas un avis médical. L'éditrice ne saurait être tenue responsable du contenu des sites tiers accessibles via des liens hypertextes.
+        </p>
+      </section>
+
+      <section class="mv-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-xl font-serif font-bold text-mv-forest">5. Données personnelles</h2>
+        <p class="text-mv-forest-80">
+          Les informations relatives au traitement de vos données personnelles et à vos droits RGPD sont détaillées sur notre page <a href="/politique-de-confidentialite/" class="text-mv-leaf underline">Politique de confidentialité</a>.
+        </p>
+      </section>
+    </div>
+  </Section>
+</MainLayout>

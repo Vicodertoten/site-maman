@@ -17,7 +17,9 @@ const staticPaths = [
   '/thermomix/',
   '/restaurant-wavre/',
   '/evenements-prives-wavre/',
-  '/privatisation-entreprise-wavre/'
+  '/privatisation-entreprise-wavre/',
+  '/mentions-legales/',
+  '/politique-de-confidentialite/'
 ];
 
 type RecipeSitemapEntry = {
